@@ -732,12 +732,13 @@ function AddonImagesRow({
             <div
               key={it.id}
               className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden ring-2 transition-transform group-hover:translate-y-[-2px]"
-              style={{
-                // ring uses background color so circles "punch out" cleanly
-                // @ts-ignore — CSS var
-                ['--tw-ring-color' as any]: colors.backgroundColor,
-                boxShadow: `0 0 0 2px ${colors.backgroundColor}`,
-              }}
+              style={
+                {
+                  // ring uses background color so circles "punch out" cleanly
+                  '--tw-ring-color': colors.backgroundColor,
+                  boxShadow: `0 0 0 2px ${colors.backgroundColor}`,
+                } as React.CSSProperties
+              }
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

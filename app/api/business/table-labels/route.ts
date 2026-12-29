@@ -20,7 +20,8 @@ import {
 
 export const runtime = 'nodejs';
 
-export const MAX_LABELS = 200;
+// Not exported: a route module may only export its handlers and segment config.
+const MAX_LABELS = 200;
 const MAX_LABEL_LENGTH = 24;
 
 function cleanLabel(value: unknown): string {
