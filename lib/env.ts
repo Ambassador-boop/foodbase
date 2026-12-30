@@ -86,6 +86,8 @@ const serverSchema = z.object({
   FEATURE_SOUND_TEST: optional,
 
   // Operations.
+  /** Set to '1' to serve /design in a production build. Off by default. */
+  DESIGN_PREVIEW: optional,
   CRON_SECRET: optional,
   BETTERSTACK_HEARTBEAT_URL: optional,
   RATE_LIMIT_SALT: optional,

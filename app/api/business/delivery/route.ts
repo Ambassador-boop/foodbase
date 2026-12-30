@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query, getOne } from '@/lib/db';
 import { getActiveBusiness } from '@/lib/active-business';
-import { generateAlphanumericId } from '@/lib/utils';
 import { mapboxConfigured } from '@/lib/mapbox/server';
 import { MAX_PREP_MINUTES, MIN_PREP_MINUTES, prepMinutesOr } from '@/lib/delivery/estimate';
 import {
@@ -146,9 +145,4 @@ export async function PATCH(request: NextRequest) {
     console.error('[business/delivery] update failed', error);
     return NextResponse.json({ error: 'Could not save delivery settings.' }, { status: 500 });
   }
-}
-
-/** Exposed for the create route so both use one id format. */
-export function newAreaId(): string {
-  return generateAlphanumericId();
 }

@@ -15,7 +15,9 @@ import { getSchemaSupport, loadAreas, normaliseAreaRow } from '@/lib/delivery/st
 
 export const runtime = 'nodejs';
 
-export const MAX_AREAS_PER_BUSINESS = 50;
+// Not exported: a Next.js route module may only export its HTTP handlers and
+// route segment config, and `next build` fails the route type check otherwise.
+const MAX_AREAS_PER_BUSINESS = 50;
 
 export async function POST(request: NextRequest) {
   try {

@@ -35,6 +35,7 @@ the variable, never its value.
 | `BETTERSTACK_HEARTBEAT_URL` | no | Heartbeat ping after the settlement cron runs |
 | `RATE_LIMIT_SALT` | no | Salt for hashed rate-limit identifiers. Falls back to `JWT_SECRET` |
 | `PIN_ENFORCEMENT` | no | `on` makes PIN tickets mandatory for money and bank changes |
+| `DESIGN_PREVIEW` | no | `1` serves `/design` in a production build. Off everywhere else, so the page 404s |
 
 ## Public (compiled into the browser)
 

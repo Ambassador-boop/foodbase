@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { env } from '@/lib/env'
+
 import { Logo } from '@/components/brand/logo'
 import { Badge } from '@/components/ui/badge'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
@@ -169,7 +171,7 @@ export default async function DesignPage({
 }: {
   searchParams: Promise<{ theme?: string }>
 }) {
-  if (process.env.NODE_ENV === 'production' && process.env.DESIGN_PREVIEW !== '1') {
+  if (env.isProduction && env.DESIGN_PREVIEW !== '1') {
     notFound()
   }
 
