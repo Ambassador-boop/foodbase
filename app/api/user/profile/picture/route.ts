@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { sql } from '@vercel/postgres'
-import { verifyJWT } from '@/lib/auth'
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { uploadImage } from '@/lib/cloudinary'
 
 export async function POST(request: NextRequest) {
@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
     // Get token from Authorization header or cookie
     let token = request.headers.get('authorization')?.replace('Bearer ', '')
     if (!token) {
-      token = request.cookies.get('auth_token')?.value
+      token = tokenFromCookies(request)
     }
 
     if (!token) {

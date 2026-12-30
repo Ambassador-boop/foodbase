@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getTokenFromRequest, verifyToken } from '@/lib/auth'
+import { requirePermission } from '@/lib/session'
 import { query } from '@/lib/db'
 import { periodSqlParams, resolveAdminPeriod, serialisePeriod } from '@/lib/admin-period'
 import { num } from '@/lib/admin-analytics'
@@ -10,9 +10,8 @@ const PAID = "o.payment_status IN ('paid', 'completed')"
 
 export async function GET(request: NextRequest) {
   try {
-    const token = await getTokenFromRequest(request)
-    const user = token ? await verifyToken(token) : null
-    if (!user || user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    const auth = await requirePermission('revenue.view')
+    if (!auth.ok) return auth.response
 
     const searchParams = request.nextUrl.searchParams
     const page = Math.max(1, num(searchParams.get('page')) || 1)

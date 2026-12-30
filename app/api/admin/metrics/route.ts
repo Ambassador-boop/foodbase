@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getTokenFromRequest, verifyToken } from '@/lib/auth'
+import { requirePermission } from '@/lib/session'
 import { queryRow } from '@/lib/admin-analytics'
 import { fail } from '@/lib/api';
 
@@ -11,11 +11,8 @@ export const dynamic = 'force-dynamic'
  */
 export async function GET(request: NextRequest) {
   try {
-    const token = await getTokenFromRequest(request)
-    if (!token) return fail('UNAUTHORIZED', 'Unauthorized', 401)
-
-    const verified = await verifyToken(token)
-    if (verified?.role !== 'admin') return fail('FORBIDDEN', 'Forbidden', 403)
+    const auth = await requirePermission('dashboard.view')
+    if (!auth.ok) return auth.response
 
     const summary = await queryRow<Record<string, unknown>>(
       `SELECT

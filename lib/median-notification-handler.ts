@@ -5,6 +5,7 @@
  */
 
 import { useRouter } from 'next/navigation';
+import { dashUrl } from '@/lib/links';
 
 interface NotificationPayload {
   orderId?: string;
@@ -36,7 +37,7 @@ export function setupMedianNotificationHandler(router: ReturnType<typeof useRout
 
       // If there's an order ID, navigate to order detail page
       if (payload.orderId) {
-        const orderDetailUrl = `/dashboard/orders/${payload.orderId}`;
+        const orderDetailUrl = dashUrl(`/orders/${payload.orderId}`);
         console.log('[v0] Routing to order detail page:', orderDetailUrl);
         router.push(orderDetailUrl);
         return;
@@ -44,11 +45,11 @@ export function setupMedianNotificationHandler(router: ReturnType<typeof useRout
 
       // Default: go to orders list
       console.log('[v0] No specific target, routing to orders list');
-      router.push('/dashboard/orders');
+      router.push(dashUrl('/orders'));
     } catch (error) {
       console.error('[v0] Error handling notification open:', error);
       // Fallback to orders list
-      router.push('/dashboard/orders');
+      router.push(dashUrl('/orders'));
     }
   };
 

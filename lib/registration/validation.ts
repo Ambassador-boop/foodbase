@@ -8,39 +8,13 @@
 
 import { z } from 'zod'
 
-/** Slugs the product needs for itself, or that would collide with real pages. */
-export const RESERVED_SLUGS = [
-  'admin',
-  'api',
-  'dashboard',
-  'login',
-  'register',
-  'account',
-  'accounts',
-  'security',
-  'pricing',
-  'terms',
-  'privacy',
-  'about',
-  'restaurants',
-  'payment-success',
-  'forgot-password',
-  'cancellation-policy',
-  'refund-policy',
-  // Additional live routes in this app that are not storefronts.
-  'register-restaurant',
-  'verify-email',
-  'support',
-  'help',
-  'www',
-  'app',
-  'static',
-  'assets',
-  'public',
-  'checkout',
-  'cart',
-  'receipt',
-] as const
+/**
+ * The reserved list now lives in lib/reserved-slugs.ts, because the registration
+ * form, the live slug check and any future slug edit all need the same one. It is
+ * re-exported here so the existing importers keep working.
+ */
+export { RESERVED_SLUGS, isReservedSlug, RESERVED_SLUG_MESSAGE } from '@/lib/reserved-slugs'
+import { RESERVED_SLUGS, isReservedSlug, RESERVED_SLUG_MESSAGE } from '@/lib/reserved-slugs'
 
 export const SLUG_MIN = 3
 export const SLUG_MAX = 40
@@ -105,7 +79,7 @@ export function suggestSlug(name: string): string {
 
   // Never pre-fill a suggestion the rules will reject. "Admin Kitchen" is fine,
   // a restaurant literally called "Admin" gets a suffix instead of an error.
-  if (RESERVED_SLUGS.includes(base as (typeof RESERVED_SLUGS)[number])) {
+  if (isReservedSlug(base)) {
     return `${base.slice(0, SLUG_MAX - 2)}-2`
   }
   return base
@@ -121,8 +95,8 @@ export function checkSlugShape(input: string): SlugCheck {
   if (!SLUG_PATTERN.test(slug)) {
     return { ok: false, reason: 'Use lowercase letters, numbers and single hyphens.' }
   }
-  if (RESERVED_SLUGS.includes(slug as (typeof RESERVED_SLUGS)[number])) {
-    return { ok: false, reason: 'That address is reserved. Choose another.' }
+  if (isReservedSlug(slug)) {
+    return { ok: false, reason: RESERVED_SLUG_MESSAGE }
   }
   return { ok: true, slug }
 }

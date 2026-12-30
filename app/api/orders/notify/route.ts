@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { getOne } from '@/lib/db';
 import { env } from '@/lib/env';
+import { dashUrl } from '@/lib/links';
 
 const ONESIGNAL_API_URL = 'https://onesignal.com/api/v1/notifications';
 const ONESIGNAL_APP_ID = env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest) {
     let notificationData: Record<string, string> = {
       orderId,
       type: notificationType,
-      targetUrl: `/dashboard/orders/${orderId}`,
+      targetUrl: dashUrl(`/orders/${orderId}`),
       customerName: order.customer_name,
     };
 

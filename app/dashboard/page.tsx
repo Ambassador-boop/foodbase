@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { SetupProgressCard } from '@/components/dashboard/setup-progress-card';
+import { dashHref } from '@/lib/links';
 import {
   TrendingUp,
   TrendingDown,
@@ -183,7 +184,7 @@ export default function DashboardPage() {
   Sales & balances overview
   </p>
   </div>
-  {!hasPin && !dismissedPinBanner && <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm"><Link href="/dashboard/security" className="font-medium text-primary">Create your PIN: it is required for withdrawals</Link><button type="button" aria-label="Dismiss PIN reminder" onClick={() => setDismissedPinBanner(true)} className="text-muted-foreground hover:text-foreground">×</button></div>}
+  {!hasPin && !dismissedPinBanner && <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm"><Link href={dashHref("/security")} className="font-medium text-primary">Create your PIN: it is required for withdrawals</Link><button type="button" aria-label="Dismiss PIN reminder" onClick={() => setDismissedPinBanner(true)} className="text-muted-foreground hover:text-foreground">×</button></div>}
 
         <div className="flex items-center gap-2">
           <Button
@@ -319,7 +320,7 @@ export default function DashboardPage() {
               Wallet
             </div>
             <Link
-              href="/dashboard/finance"
+              href={dashHref("/finance")}
               className="text-xs font-medium text-primary inline-flex items-center gap-1 hover:underline"
             >
               Open <ArrowRight className="w-3 h-3" />
@@ -349,7 +350,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <Link href="/dashboard/finance" className="mt-4">
+          <Link href={dashHref("/finance")} className="mt-4">
             <Button className="w-full h-10 gap-2">
               <Banknote className="w-4 h-4" />
               Withdraw funds
@@ -570,25 +571,25 @@ export default function DashboardPage() {
         <h2 className="text-base font-semibold mb-3">Quick actions</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <ActionCard
-            href="/dashboard/menu"
+            href={dashHref("/menu")}
             icon={<Utensils className="w-4 h-4" />}
             label="Menu"
             sub="Manage items"
           />
           <ActionCard
-            href="/dashboard/orders"
+            href={dashHref("/orders")}
             icon={<Package className="w-4 h-4" />}
             label="Orders"
             sub="Track & fulfill"
           />
           <ActionCard
-            href="/dashboard/share"
+            href={dashHref("/share")}
             icon={<Share2 className="w-4 h-4" />}
             label="Share"
             sub="Get more orders"
           />
           <ActionCard
-            href="/dashboard/finance"
+            href={dashHref("/finance")}
             icon={<Banknote className="w-4 h-4" />}
             label="Finance"
             sub="Withdraw funds"

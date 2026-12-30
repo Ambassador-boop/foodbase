@@ -4,6 +4,7 @@ import * as React from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Download, Info, ReceiptText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { adminHref } from '@/lib/links';
 import {
   DataTable,
   EmptyState,
@@ -68,7 +69,7 @@ export default function FeeTransactionsPage() {
       header: 'Order',
       render: (row) =>
         row.order_id ? (
-          <Link href={`/admin/transactions/${row.order_id}`} className="font-mono text-[11px] text-primary hover:underline">
+          <Link href={adminHref(`/transactions/${row.order_id}`)} className="font-mono text-[11px] text-primary hover:underline">
             {row.order_id.slice(0, 14)}
           </Link>
         ) : (
@@ -94,7 +95,7 @@ export default function FeeTransactionsPage() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="sm" className="h-8 gap-1 px-2 text-[12px] text-muted-foreground">
-          <Link href="/admin/revenue">
+          <Link href={adminHref("/revenue")}>
             <ArrowLeft className="size-3.5" aria-hidden="true" />
             Revenue
           </Link>
@@ -154,7 +155,7 @@ export default function FeeTransactionsPage() {
               }
               renderMobile={(row) => (
                 <MobileRow
-                  href={row.order_id ? `/admin/transactions/${row.order_id}` : undefined}
+                  href={row.order_id ? adminHref(`/transactions/${row.order_id}`) : undefined}
                   title={row.business_name}
                   meta={`${row.transaction_type === 'withdrawal_fee' ? 'Withdrawal fee' : 'Service fee'} · ${row.occurred_at ? dateTimeWat(row.occurred_at) : ''}`}
                   value={<Money value={row.amount} />}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Bell } from 'lucide-react';
+import { dashHref } from '@/lib/links';
 
 export default function NotificationsIcon() {
   const [unreadCount, setUnreadCount] = useState(0);
@@ -29,7 +30,7 @@ export default function NotificationsIcon() {
 
   return (
     <Link
-      href="/dashboard/notifications"
+      href={dashHref("/notifications")}
       className="relative p-2 hover:bg-muted rounded-lg transition-colors"
       aria-label="View notifications"
     >

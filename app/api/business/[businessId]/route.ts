@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { sql } from '@vercel/postgres'
-import { verifyJWT } from '@/lib/auth'
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 
 export async function GET(
   request: NextRequest,
@@ -9,7 +9,7 @@ export async function GET(
   try {
     let token = request.headers.get('authorization')?.replace('Bearer ', '')
     if (!token) {
-      token = request.cookies.get('auth_token')?.value
+      token = tokenFromCookies(request)
     }
 
     if (!token) {
@@ -50,7 +50,7 @@ export async function PATCH(
   try {
     let token = request.headers.get('authorization')?.replace('Bearer ', '')
     if (!token) {
-      token = request.cookies.get('auth_token')?.value
+      token = tokenFromCookies(request)
     }
 
     if (!token) {

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { dashHref } from '@/lib/links';
 import {
   Plus,
   AlertCircle,
@@ -164,7 +165,7 @@ export default function MenuPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
-              onClick={() => router.push('/dashboard/menu/customize')}
+              onClick={() => router.push(dashHref('/menu/customize'))}
               variant="outline"
               className="h-9 text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white"
             >
@@ -172,7 +173,7 @@ export default function MenuPage() {
               Customize
             </Button>
             <Button
-              onClick={() => router.push('/dashboard/menu/new')}
+              onClick={() => router.push(dashHref('/menu/new'))}
               className="h-9 text-xs bg-white text-primary hover:bg-white/90"
             >
               <Plus className="w-3.5 h-3.5 mr-1.5" />
@@ -260,7 +261,7 @@ export default function MenuPage() {
           action={
             menuItems.length === 0 ? (
               <Button
-                onClick={() => router.push('/dashboard/menu/new')}
+                onClick={() => router.push(dashHref('/menu/new'))}
                 className="h-9 text-xs"
               >
                 <Plus className="w-3.5 h-3.5 mr-1.5" />
@@ -275,7 +276,7 @@ export default function MenuPage() {
             <MenuCard
               key={item.id}
               item={item}
-              onEdit={() => router.push(`/dashboard/menu/edit/${item.id}`)}
+              onEdit={() => router.push(dashHref(`/menu/edit/${item.id}`))}
               onToggle={() => handleToggleAvailable(item.id, item.is_available)}
               onDelete={() => handleDeleteMenuItem(item.id)}
               deleting={deletingId === item.id}

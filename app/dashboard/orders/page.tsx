@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import Link from 'next/link';
+import { dashHref } from '@/lib/links';
 import {
   AlertCircle,
   Bell,
@@ -393,7 +394,7 @@ export default function OrdersPage() {
         <div className="flex items-center gap-2">
           <KitchenSoundToggle />
           <Link
-            href="/dashboard/kitchen"
+            href={dashHref("/kitchen")}
             className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <ChefHat className="h-4 w-4" aria-hidden="true" />
@@ -496,7 +497,7 @@ export default function OrdersPage() {
               : 'Try adjusting the search or filter.'}
           </p>
           {orders.length === 0 && (
-            <Link href="/dashboard/share">
+            <Link href={dashHref("/share")}>
               <Button className="mt-4 gap-2">
                 <ShoppingBag className="w-4 h-4" />
                 Share business
@@ -619,7 +620,7 @@ function OrderCard({ order }: { order: Order }) {
   const s = statusTone(order.status);
   return (
     <Link
-      href={`/dashboard/orders/${order.id}`}
+      href={dashHref(`/orders/${order.id}`)}
       className="block rounded-xl border border-border bg-card p-4 hover:shadow-md hover:border-primary/30 transition-all"
     >
       <div className="flex items-start justify-between gap-3 mb-2">
@@ -733,7 +734,7 @@ function OrderRow({ order }: { order: Order }) {
       </td>
       <td className="px-2 py-3">
         <Link
-          href={`/dashboard/orders/${order.id}`}
+          href={dashHref(`/orders/${order.id}`)}
           className="inline-flex items-center justify-center w-8 h-8 rounded-md hover:bg-muted text-muted-foreground"
           aria-label="View order"
         >

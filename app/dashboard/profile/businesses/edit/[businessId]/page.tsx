@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { dashHref } from '@/lib/links';
 import {
   AlertCircle,
   ArrowLeft,
@@ -164,7 +165,7 @@ export default function EditBusinessPage() {
       }
       setSuccess(true)
       setTimeout(() => {
-        router.push('/dashboard/profile/businesses')
+        router.push(dashHref('/profile/businesses'))
       }, 1200)
     } catch (err: any) {
       console.error('Error:', err)
@@ -205,7 +206,7 @@ export default function EditBusinessPage() {
             type="button"
             variant="outline"
             className="mt-4"
-            onClick={() => router.push('/dashboard/profile/businesses')}
+            onClick={() => router.push(dashHref('/profile/businesses'))}
           >
             Back to businesses
           </Button>

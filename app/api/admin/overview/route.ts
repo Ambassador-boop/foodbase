@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getTokenFromRequest, verifyToken } from '@/lib/auth'
+import { requirePermission } from '@/lib/session'
 import { getOne } from '@/lib/db'
 import { AdminPeriod, resolveAdminPeriod, serialisePeriod } from '@/lib/admin-period'
 import {
@@ -42,9 +42,8 @@ export interface RevenueComponents {
 
 export async function GET(request: NextRequest) {
   try {
-    const token = await getTokenFromRequest(request)
-    const user = token ? await verifyToken(token) : null
-    if (!user || user.role !== 'admin') return fail('FORBIDDEN', 'Forbidden', 403)
+    const auth = await requirePermission('dashboard.view')
+    if (!auth.ok) return auth.response
 
     const params = request.nextUrl.searchParams
     const period = resolveAdminPeriod({ range: params.get('range'), from: params.get('from'), to: params.get('to') })

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { Skeleton } from '@/components/dashboard/empty-state'
 import type { OnboardingSummary } from '@/lib/onboarding'
+import { dashHref } from '@/lib/links';
 
 /**
  * Compact setup card for /dashboard.
@@ -95,7 +96,7 @@ export function SetupProgressCard() {
             </div>
           </div>
           <Link
-            href="/dashboard/onboarding"
+            href={dashHref("/onboarding")}
             className="dash-tap inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--dash-line-strong)] px-3 text-[12.5px] font-medium text-[var(--dash-ink-1)] hover:border-[var(--dash-brown)] hover:text-[var(--dash-brown)]"
           >
             {nextStep ? 'Continue setup' : 'Review'}

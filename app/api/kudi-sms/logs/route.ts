@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { getActiveBusinessForUser } from '@/lib/active-business';
 
 async function getUserId(req: NextRequest) {
   let token = req.headers.get('authorization')?.replace('Bearer ', '');
-  if (!token) token = req.cookies.get('auth_token')?.value;
+  if (!token) token = tokenFromCookies(req);
   if (!token) return null;
   const payload = await verifyJWT(token);
   if (!payload) return null;

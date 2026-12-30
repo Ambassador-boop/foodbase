@@ -1,4 +1,5 @@
 import { env } from './env';
+import { dashUrl } from '@/lib/links';
 /**
  * The restaurant's "new paid order" alert (Batch 3C, item b2).
  *
@@ -180,7 +181,7 @@ export async function notifyRestaurantPaidOrder(orderId: string): Promise<PaidOr
       data: {
         orderId,
         type: 'new_paid_order',
-        targetUrl: `/dashboard/orders/${orderId}`,
+        targetUrl: dashUrl(`/orders/${orderId}`),
         totalAmount: total.toString(),
         itemCount: itemCount.toString(),
         ...(tableLabel ? { tableLabel } : {}),

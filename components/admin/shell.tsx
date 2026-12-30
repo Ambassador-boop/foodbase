@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import {
   Bell,
   LayoutDashboard,
@@ -22,6 +22,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
+import { adminHref, accountsUrl } from '@/lib/links'
+import type { Permission } from '@/lib/permissions'
 import { AdminRangeProvider, RangeSelector } from '@/components/admin/range'
 import { Logo } from '@/components/brand/logo';
 
@@ -30,6 +32,8 @@ interface NavItem {
   href: string
   icon: React.ElementType
   badge?: boolean
+  /** The permission that reveals this item. Cosmetic: the server checks it. */
+  permission: Permission
 }
 
 interface NavGroup {
@@ -38,70 +42,98 @@ interface NavGroup {
 }
 
 const NAV_GROUPS: NavGroup[] = [
-  { label: 'Overview', items: [{ label: 'Dashboard', href: '/admin', icon: LayoutDashboard }] },
+  {
+    label: 'Overview',
+    items: [{ label: 'Dashboard', href: adminHref('/'), icon: LayoutDashboard, permission: 'dashboard.view' }],
+  },
   {
     label: 'Money',
     items: [
-      { label: 'Revenue', href: '/admin/revenue', icon: TrendingUp },
-      { label: 'Fee transactions', href: '/admin/revenue/transactions', icon: ReceiptText },
-      { label: 'Transactions', href: '/admin/transactions', icon: ReceiptText },
-      { label: 'Withdrawals', href: '/admin/withdrawals', icon: Wallet },
+      { label: 'Revenue', href: adminHref('/revenue'), icon: TrendingUp, permission: 'revenue.view' },
+      { label: 'Fee transactions', href: adminHref('/revenue/transactions'), icon: ReceiptText, permission: 'revenue.view' },
+      { label: 'Transactions', href: adminHref('/transactions'), icon: ReceiptText, permission: 'transactions.view' },
+      { label: 'Withdrawals', href: adminHref('/withdrawals'), icon: Wallet, permission: 'withdrawals.view' },
     ],
   },
   {
     label: 'Businesses',
     items: [
-      { label: 'Businesses', href: '/admin/businesses', icon: Store },
-      { label: 'New registrations', href: '/admin/businesses/registrations', icon: UserPlus },
-      { label: 'Performance', href: '/admin/businesses/performance', icon: TrendingUp },
+      { label: 'Businesses', href: adminHref('/businesses'), icon: Store, permission: 'businesses.view' },
+      { label: 'New registrations', href: adminHref('/businesses/registrations'), icon: UserPlus, permission: 'businesses.view' },
+      { label: 'Performance', href: adminHref('/businesses/performance'), icon: TrendingUp, permission: 'businesses.view' },
     ],
   },
   {
     label: 'Platform',
     items: [
-      { label: 'Alerts', href: '/admin/attention', icon: Bell, badge: true },
-      { label: 'Users', href: '/admin/users', icon: Users },
-      { label: 'SMS wallet', href: '/admin/sms', icon: MessageSquare },
-      { label: 'Settings', href: '/admin/settings', icon: Settings },
-      { label: 'Security', href: '/admin/security', icon: ShieldCheck },
+      { label: 'Alerts', href: adminHref('/attention'), icon: Bell, badge: true, permission: 'dashboard.view' },
+      { label: 'Users', href: adminHref('/users'), icon: Users, permission: 'users.view' },
+      { label: 'SMS wallet', href: adminHref('/sms'), icon: MessageSquare, permission: 'sms.view' },
+      { label: 'Settings', href: adminHref('/settings'), icon: Settings, permission: 'settings.view' },
+      { label: 'Security', href: adminHref('/security'), icon: ShieldCheck, permission: 'security.view' },
     ],
   },
 ]
 
 const PAGE_TITLES: Array<{ prefix: string; title: string }> = [
-  { prefix: '/admin/revenue/transactions', title: 'Fee transactions' },
-  { prefix: '/admin/revenue/withdraw', title: 'Withdraw revenue' },
-  { prefix: '/admin/revenue', title: 'Revenue' },
-  { prefix: '/admin/transactions', title: 'Transactions' },
-  { prefix: '/admin/withdrawals', title: 'Withdrawals' },
-  { prefix: '/admin/businesses/registrations', title: 'New registrations' },
-  { prefix: '/admin/businesses/performance', title: 'Business performance' },
-  { prefix: '/admin/businesses/register', title: 'Add business' },
-  { prefix: '/admin/businesses/edit', title: 'Edit business' },
-  { prefix: '/admin/businesses', title: 'Businesses' },
-  { prefix: '/admin/attention', title: 'Alerts' },
-  { prefix: '/admin/users/new', title: 'Add user' },
-  { prefix: '/admin/users/edit', title: 'Edit user' },
-  { prefix: '/admin/users', title: 'Users' },
-  { prefix: '/admin/sms', title: 'SMS wallet' },
-  { prefix: '/admin/settings', title: 'Settings' },
-  { prefix: '/admin/security', title: 'Security' },
-  { prefix: '/admin', title: 'Dashboard' },
+  { prefix: '/revenue/transactions', title: 'Fee transactions' },
+  { prefix: '/revenue/withdraw', title: 'Withdraw revenue' },
+  { prefix: '/revenue', title: 'Revenue' },
+  { prefix: '/transactions', title: 'Transactions' },
+  { prefix: '/withdrawals', title: 'Withdrawals' },
+  { prefix: '/businesses/registrations', title: 'New registrations' },
+  { prefix: '/businesses/performance', title: 'Business performance' },
+  { prefix: '/businesses/register', title: 'Add business' },
+  { prefix: '/businesses/edit', title: 'Edit business' },
+  { prefix: '/businesses', title: 'Businesses' },
+  { prefix: '/attention', title: 'Alerts' },
+  { prefix: '/users/new', title: 'Add user' },
+  { prefix: '/users/edit', title: 'Edit user' },
+  { prefix: '/users', title: 'Users' },
+  { prefix: '/sms', title: 'SMS wallet' },
+  { prefix: '/settings', title: 'Settings' },
+  { prefix: '/security', title: 'Security' },
+  { prefix: '/', title: 'Dashboard' },
 ]
 
+/** The console's own path, whether it arrived as /revenue or as /admin/revenue. */
+function cleanPath(pathname: string): string {
+  const stripped = pathname.replace(/^\/admin(?=\/|$)/, '')
+  return stripped === '' ? '/' : stripped
+}
+
 function pageTitle(pathname: string): string {
-  return PAGE_TITLES.find((entry) => pathname === entry.prefix || pathname.startsWith(`${entry.prefix}/`))?.title ?? 'Admin'
+  const path = cleanPath(pathname)
+  if (path === '/') return 'Dashboard'
+  return PAGE_TITLES.find((entry) => path === entry.prefix || path.startsWith(`${entry.prefix}/`))?.title ?? 'Admin'
 }
 
 function isActive(pathname: string, href: string): boolean {
-  if (href === '/admin') return pathname === '/admin'
-  return pathname === href || pathname.startsWith(`${href}/`)
+  const path = cleanPath(pathname)
+  if (href === '/') return path === '/'
+  return path === href || path.startsWith(`${href}/`)
 }
 
-function NavLinks({ pathname, attention, onNavigate }: { pathname: string; attention: number; onNavigate?: () => void }) {
+function NavLinks({
+  pathname,
+  attention,
+  onNavigate,
+  permissions,
+}: {
+  pathname: string
+  attention: number
+  onNavigate?: () => void
+  permissions: Permission[]
+}) {
+  const allowed = new Set(permissions)
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => allowed.has(item.permission)),
+  })).filter((group) => group.items.length > 0)
+
   return (
     <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-2 py-3" aria-label="Admin sections">
-      {NAV_GROUPS.map((group) => (
+      {groups.map((group) => (
         <div key={group.label}>
           <p className="px-2 pb-1 text-[10px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">{group.label}</p>
           <ul className="space-y-0.5">
@@ -137,9 +169,8 @@ function NavLinks({ pathname, attention, onNavigate }: { pathname: string; atten
   )
 }
 
-export function AdminShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname() || '/admin'
-  const router = useRouter()
+export function AdminShell({ children, permissions }: { children: React.ReactNode; permissions: Permission[] }) {
+  const pathname = usePathname() || adminHref('/')
   const [drawerOpen, setDrawerOpen] = React.useState(false)
   const [attention, setAttention] = React.useState(0)
   const [admin, setAdmin] = React.useState<{ name: string; email: string | null } | null>(null)
@@ -174,9 +205,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     setLoggingOut(true)
     try {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+      // Revokes the session row, then leaves for the accounts host: this host
+      // has no sign-in form, and a signed-out browser has no business here.
+      await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'include' })
     } finally {
-      router.push('/login')
+      window.location.assign(accountsUrl('/sign-in'))
     }
   }
 
@@ -200,13 +233,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-[236px] flex-col border-r border-border bg-card lg:flex">
           <div className="flex h-14 items-center gap-2 border-b border-border px-4">
-            <Link href="/admin" className="flex items-center gap-2">
+            <Link href={adminHref('/')} className="flex items-center gap-2">
               <Logo variant="mark" size={26} tone="brown" />
               <span className="text-[14px] font-semibold tracking-[-0.01em] text-primary">FoodBase</span>
               <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">Admin</span>
             </Link>
           </div>
-          <NavLinks pathname={pathname} attention={attention} />
+          <NavLinks pathname={pathname} attention={attention} permissions={permissions} />
           <div className="border-t border-border p-2">
             <div className="flex items-center gap-2 rounded-md px-1.5 py-1.5">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">
@@ -278,7 +311,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 <X className="size-4" aria-hidden="true" />
               </Button>
             </div>
-            <NavLinks pathname={pathname} attention={attention} onNavigate={() => setDrawerOpen(false)} />
+            <NavLinks
+              pathname={pathname}
+              attention={attention}
+              permissions={permissions}
+              onNavigate={() => setDrawerOpen(false)}
+            />
             <div className="border-t border-border p-3">
               <div className="mb-2 flex items-center gap-2">
                 <span className="flex size-8 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">

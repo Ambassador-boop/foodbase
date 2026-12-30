@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { searchNigeriaAddress, mapboxConfigured } from '@/lib/mapbox/server';
 import { isValidLatLng } from '@/lib/delivery/geo';
+import { RATE_LIMITS, enforceRateLimit } from '@/lib/rate-limit';
 
 /**
  * GET /api/delivery/search?q=...&lat=..&lng=..
@@ -16,6 +17,10 @@ import { isValidLatLng } from '@/lib/delivery/geo';
 export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest) {
+  // Address search is open to anyone at checkout: 120 requests a minute per IP.
+  const limited = await enforceRateLimit(request, RATE_LIMITS.publicSearchIp);
+  if (limited) return limited;
+
   if (!mapboxConfigured()) {
     return NextResponse.json({ configured: false, results: [] });
   }

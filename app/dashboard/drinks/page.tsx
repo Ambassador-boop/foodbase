@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { dashHref } from '@/lib/links';
 import {
   Plus,
   Search,
@@ -175,7 +176,7 @@ export default function DrinksPage() {
             Manage your beverage menu, pricing and availability.
           </p>
         </div>
-        <Link href="/dashboard/drinks/new">
+        <Link href={dashHref("/drinks/new")}>
           <Button className="w-full gap-2 sm:w-auto">
             <Plus className="h-4 w-4" />
             Add drink
@@ -269,7 +270,7 @@ export default function DrinksPage() {
                   : "Try adjusting your search or filters."}
               </EmptyDescription>
               {drinks.length === 0 && (
-                <Link href="/dashboard/drinks/new" className="mt-4 inline-block">
+                <Link href={dashHref("/drinks/new")} className="mt-4 inline-block">
                   <Button className="gap-2">
                     <Plus className="h-4 w-4" />
                     Add your first drink
@@ -333,7 +334,7 @@ export default function DrinksPage() {
                     </div>
                     <div className="grid grid-cols-3 gap-2 border-t border-border/60 pt-3">
                       <Link
-                        href={`/dashboard/drinks/edit/${drink.id}`}
+                        href={dashHref(`/drinks/edit/${drink.id}`)}
                         className="col-span-1"
                       >
                         <Button

@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { getActiveBusinessForUser } from '@/lib/active-business';
 import { FREE_WITHDRAWALS_PER_MONTH, OVERAGE_FEE_NGN, MIN_WITHDRAWAL_NGN } from '@/lib/withdrawal-policy';
 import { watMonthStartUtc, nextWatMonthStartUtc } from '@/lib/wat';
 function rowsOf(raw: any): any[] { return Array.isArray(raw) ? raw : raw?.rows ?? []; }
 export async function GET(req: NextRequest) {
-  const token = req.headers.get('authorization')?.replace('Bearer ', '') || req.cookies.get('auth_token')?.value;
+  const token = req.headers.get('authorization')?.replace('Bearer ', '') || tokenFromCookies(req);
   const payload = token ? await verifyJWT(token) : null; const userId = payload && ((payload as any).userId || (payload as any).id);
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const business = await getActiveBusinessForUser(userId); if (!business) return NextResponse.json({ error: 'Business not found' }, { status: 404 });

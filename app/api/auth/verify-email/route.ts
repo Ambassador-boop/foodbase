@@ -5,8 +5,11 @@ import { generateId } from '@/lib/utils-extended'
 import { sendEmailVerificationEmail } from '@/lib/email'
 import { enforceLimit, REGISTRATION_EMAIL_RULES } from '@/lib/registration/rate-limit'
 import { env } from '@/lib/env';
+import { accountsUrl } from '@/lib/links';
 import { fail } from '@/lib/api';
 import { handleUnexpected } from '@/lib/api/handler';
+import { dashUrl } from '@/lib/links';
+import { tokenFromCookies } from '@/lib/auth';
 
 /**
  * Email verification. Non-blocking by design: the dashboard never waits on it.
@@ -31,8 +34,8 @@ function redirectWith(request: NextRequest, path: string) {
 
 export async function GET(request: NextRequest) {
   const token = new URL(request.url).searchParams.get('token') ?? ''
-  const hasSession = Boolean(request.cookies.get('auth_token')?.value)
-  const fallback = hasSession ? '/dashboard' : '/login'
+  const hasSession = Boolean(tokenFromCookies(request))
+  const fallback = hasSession ? dashUrl('/') : accountsUrl('/sign-in')
 
   if (!token || token.length < 32) {
     return redirectWith(request, `${fallback}?email_verified=invalid`)
@@ -77,7 +80,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     // Deliberately not importing getCurrentUser: this route only needs the id.
-    const token = request.headers.get('authorization')?.replace('Bearer ', '') || request.cookies.get('auth_token')?.value
+    const token = request.headers.get('authorization')?.replace('Bearer ', '') || tokenFromCookies(request)
     if (!token) return fail('UNAUTHORIZED', 'Sign in to resend the link.', 401)
 
     const { verifyJWT } = await import('@/lib/auth')

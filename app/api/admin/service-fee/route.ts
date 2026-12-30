@@ -1,6 +1,8 @@
 import { sql } from '@vercel/postgres';
 import { NextRequest, NextResponse } from 'next/server';
-import { getTokenFromRequest, verifyToken } from '@/lib/auth';
+import { requirePermission } from '@/lib/session';
+import { recordAudit } from '@/lib/audit';
+import { clientIp } from '@/lib/rate-limit';
 import { z } from 'zod';
 import { handleUnexpected } from '@/lib/api/handler';
 import { fail, parseBody } from '@/lib/api';
@@ -37,29 +39,8 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const token = await getTokenFromRequest(req);
-    if (!token) {
-      console.error('[v0] No token provided to service-fee POST');
-      return fail('UNAUTHORIZED', 'Unauthorized', 401);
-    }
-
-    let user;
-    try {
-      user = await verifyToken(token);
-    } catch (tokenErr) {
-      console.error('[v0] Token verification failed in service-fee:', tokenErr);
-      return fail('INVALID_TOKEN', 'Invalid token', 401);
-    }
-
-    if (!user) {
-      console.error('[v0] No user found from token in service-fee');
-      return fail('UNAUTHORIZED', 'Unauthorized', 401);
-    }
-
-    if (user.role !== 'admin') {
-      console.error('[v0] User role is not admin in service-fee:', user.role);
-      return fail('FORBIDDEN_ADMIN_ROLE', 'Forbidden - admin role required', 403);
-    }
+    const auth = await requirePermission('settings.manage')
+    if (!auth.ok) return auth.response
 
     const parsed = await parseBody(req, ServiceFeeBody, 'Check the fee tiers.');
     if (!parsed.ok) return parsed.response;
@@ -75,6 +56,17 @@ export async function POST(req: NextRequest) {
         VALUES (${tier.tier_value}, ${tier.service_fee})
       `;
     }
+
+    await recordAudit({
+      actorUserId: auth.session.userId,
+      actorRole: auth.session.activeRole,
+      action: 'service_fee.changed',
+      targetType: 'service_fee_config',
+      targetId: null,
+      metadata: { tiers },
+      ip: clientIp(req),
+      userAgent: req.headers.get('user-agent'),
+    });
 
     return NextResponse.json({ success: true, message: 'Service fee configuration updated' });
   } catch (error) {

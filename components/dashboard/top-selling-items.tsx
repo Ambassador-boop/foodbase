@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { dashHref } from '@/lib/links';
 import {
   TrendingUp,
   Trophy,
@@ -91,7 +92,7 @@ export default function TopSellingItems({
           </div>
         </div>
         <Link
-          href="/dashboard/menu"
+          href={dashHref("/menu")}
           className="text-xs font-medium text-primary inline-flex items-center gap-1 hover:underline"
         >
           Menu <ChevronRight className="w-3 h-3" />

@@ -1,14 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin, isAdminAuth } from '@/lib/admin-auth';
+import { requirePermission } from '@/lib/session';
 import { getKudiBalance } from '@/lib/pin-utils';
 
 /**
  * GET /api/kudi-sms/balance
- * Returns current KudiSMS account balance
- * Public endpoint (consider adding auth if needed)
+ *
+ * The SMS credit balance. Reading it is `sms.view`: the same permission that
+ * decides whether the SMS screen is in the navigation, so the two cannot
+ * disagree.
  */
-export async function GET(req: NextRequest) {
-  const auth = await requireAdmin(req); if (!isAdminAuth(auth)) return auth;
+export async function GET(_req: NextRequest) {
+  const auth = await requirePermission('sms.view');
+  if (!auth.ok) return auth.response;
   try {
     const balance = await getKudiBalance();
 

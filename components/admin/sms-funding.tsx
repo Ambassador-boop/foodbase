@@ -14,6 +14,7 @@ import { usePinAuthorization } from '@/hooks/use-pin-authorization'
 import { cn } from '@/lib/utils'
 import type { SmsFundingRecord, SmsWalletResponse } from '@/components/admin/types'
 import { apiErrorMessage } from '@/lib/api/errors';
+import { adminHref } from '@/lib/links';
 
 /** Mirrors KUDISMS_VAT_RATE on the server for the pre-submit estimate only. */
 export const SMS_VAT_RATE = 0.075
@@ -132,7 +133,6 @@ export function SmsFundingDialog({
     setSubmitting(false)
     reload()
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
-
   const fund = async () => {
     if (submitting || blocked) return
     if (!valid) { setError(`Minimum SMS funding is ${money(minFunding)}`); return }
@@ -329,7 +329,7 @@ export function SmsFundingDialog({
 
               <div className="flex flex-col-reverse gap-2 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
                 <Button asChild variant="ghost" size="sm" className="justify-start text-muted-foreground">
-                  <Link href="/admin/sms">
+                  <Link href={adminHref("/sms")}>
                     Open SMS wallet
                     <ArrowRight className="size-3.5" aria-hidden="true" />
                   </Link>

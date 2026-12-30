@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getActiveBusiness } from '@/lib/active-business';
 import { describePushSoundConfig, pushSoundFields } from '@/lib/onesignal-sound';
 import { env } from '@/lib/env';
+import { dashUrl } from '@/lib/links';
 
 /**
  * GET  /api/business/notifications/test   Is push configured, and with what sound?
@@ -60,7 +61,7 @@ export async function POST(_request: NextRequest) {
         app_id: ONESIGNAL_APP_ID,
         headings: { en: 'Test alert' },
         contents: { en: `${business.name}: this is how a paid order will sound.` },
-        data: { type: 'test', targetUrl: '/dashboard/notifications' },
+        data: { type: 'test', targetUrl: dashUrl('/notifications') },
         filters: [{ field: 'tag', key: 'business_id', value: business.id }],
         priority: 10,
         ...pushSoundFields(),

@@ -1,22 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getTokenFromRequest, verifyToken } from '@/lib/auth'
+import { requirePermission } from '@/lib/session'
 import { query } from '@/lib/db'
 import { getAttentionQueue } from '@/lib/admin-analytics'
 import { fail } from '@/lib/api';
 
 export const dynamic = 'force-dynamic'
 
-async function requireAdmin(request: NextRequest) {
-  const token = await getTokenFromRequest(request)
-  const user = token ? await verifyToken(token) : null
-  if (!user || user.role !== 'admin') return null
-  return user
-}
-
 export async function GET(request: NextRequest) {
   try {
-    const user = await requireAdmin(request)
-    if (!user) return fail('FORBIDDEN', 'Forbidden', 403)
+    const auth = await requirePermission('dashboard.view')
+    if (!auth.ok) return auth.response
 
     const countsOnly = request.nextUrl.searchParams.get('countsOnly') === '1'
     const queue = await getAttentionQueue({ includeRows: !countsOnly })
@@ -56,8 +49,8 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireAdmin(request)
-    if (!user) return fail('FORBIDDEN', 'Forbidden', 403)
+    const auth = await requirePermission('dashboard.view')
+    if (!auth.ok) return auth.response
 
     const body = await request.json().catch(() => ({}))
     const kind = typeof body?.kind === 'string' ? body.kind : ''
@@ -79,7 +72,7 @@ export async function POST(request: NextRequest) {
               resolved_note = $3
         WHERE id = $1 AND coalesce(resolved, false) = false
         RETURNING id`,
-      [id, String((user as any).id ?? (user as any).userId ?? ''), note || null],
+      [id, auth.session.userId, note || null],
     )
     const updatedRows = Array.isArray(updated) ? updated : (updated as any)?.rows ?? []
     if (updatedRows.length === 0) {

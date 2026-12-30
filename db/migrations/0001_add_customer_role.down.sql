@@ -1,0 +1,25 @@
+-- 0001_add_customer_role (down)
+--
+-- Intentionally a no-op.
+--
+-- PostgreSQL has no ALTER TYPE ... DROP VALUE. An enum value can only be
+-- removed by creating a replacement type, moving every dependent column to it
+-- and dropping the old type, which is a destructive rewrite of a live table and
+-- must never run as an automatic rollback. Leaving 'customer' in the enum is
+-- harmless: no row uses it until the application writes one, and the old code
+-- never writes it.
+--
+-- If a rollback is genuinely required, it is a separate, reviewed migration
+-- that rebuilds the type while nothing is writing to users.role.
+
+-- No statements on purpose. This file exists so the pair is complete.
+
+-- Check query for the owner (read only, changes nothing):
+--
+--   SELECT e.enumlabel
+--     FROM pg_enum e
+--     JOIN pg_type t ON t.oid = e.enumtypid
+--    WHERE t.typname = 'user_role'
+--    ORDER BY e.enumsortorder;
+--
+-- Expected after "rolling back": still admin, business_owner, customer.

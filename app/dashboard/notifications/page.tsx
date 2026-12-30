@@ -5,6 +5,7 @@ import { ArrowLeft, Check, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { formatWat } from '@/lib/wat';
+import { dashHref } from '@/lib/links';
 
 interface Notification {
   id: string;
@@ -98,7 +99,7 @@ export default function NotificationsPage() {
     return (
       <div className="space-y-4">
         <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="p-2 hover:bg-muted rounded">
+          <Link href={dashHref("/")} className="p-2 hover:bg-muted rounded">
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <h1 className="text-2xl font-bold">Notifications</h1>
@@ -112,7 +113,7 @@ export default function NotificationsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="p-2 hover:bg-muted rounded">
+          <Link href={dashHref("/")} className="p-2 hover:bg-muted rounded">
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
@@ -169,7 +170,7 @@ export default function NotificationsPage() {
               </div>
               {notification.orderId && (
                 <Link
-                  href={`/dashboard/orders/${notification.orderId}`}
+                  href={dashHref(`/orders/${notification.orderId}`)}
                   className="text-xs text-primary hover:underline mt-2 block"
                 >
                   View order details

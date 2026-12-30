@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { dashHref } from '@/lib/links';
 import {
   AlertCircle,
   ArrowLeftRight,
@@ -115,7 +116,7 @@ export default function BusinessesPage() {
             View, switch and manage every business under your account.
           </p>
         </div>
-        <Link href="/dashboard/profile">
+        <Link href={dashHref("/profile")}>
           <Button variant="outline" size="sm">
             Back to profile
           </Button>
@@ -222,7 +223,7 @@ export default function BusinessesPage() {
 
                   <div className="grid grid-cols-2 gap-2 border-t border-border/60 pt-3">
                     <Link
-                      href={`/dashboard/profile/businesses/edit/${business.id}`}
+                      href={dashHref(`/profile/businesses/edit/${business.id}`)}
                     >
                       <Button
                         variant="outline"
@@ -234,7 +235,7 @@ export default function BusinessesPage() {
                       </Button>
                     </Link>
                     <Link
-                      href={`/dashboard/menu/customize?businessId=${business.id}`}
+                      href={dashHref(`/menu/customize?businessId=${business.id}`)}
                     >
                       <Button
                         variant="outline"

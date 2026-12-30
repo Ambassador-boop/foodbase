@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { dashHref } from '@/lib/links';
 import {
   Select,
   SelectContent,
@@ -174,7 +175,7 @@ export default function PopularDishForm({
         setError(data.error || "Failed to save dish")
         return
       }
-      router.push("/dashboard/popular")
+      router.push(dashHref("/popular"))
       router.refresh()
     } catch (err) {
       setError("An error occurred. Please try again.")

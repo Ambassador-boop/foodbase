@@ -9,6 +9,7 @@ import { useAdminData } from '@/components/admin/use-admin-data'
 import { count, dateTimeWat } from '@/components/admin/format'
 import type { AttentionItem, AttentionResponse } from '@/components/admin/types'
 import { apiErrorMessage } from '@/lib/api/errors';
+import { adminHref } from '@/lib/links';
 
 type Category = 'all' | 'anomalies' | 'stuckWithdrawals' | 'stuckRefunds' | 'pendingTransfers' | 'paidWithoutTransaction'
 
@@ -180,7 +181,7 @@ export default function AlertsPage() {
           financial categories above keep their exact meaning and counts. */}
       {typeof data?.newRegistrations === 'number' ? (
         <Link
-          href="/admin/businesses/registrations"
+          href={adminHref("/businesses/registrations")}
           className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:bg-muted/40"
         >
           <div className="min-w-0">

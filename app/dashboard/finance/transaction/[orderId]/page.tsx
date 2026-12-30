@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { dashHref } from '@/lib/links';
 import {
   AlertCircle,
   ArrowLeft,
@@ -513,7 +514,7 @@ export default function TransactionDetailPage() {
             {refunds.map((r) => (
               <li key={r.id} className="py-2.5">
                 <Link
-                  href={`/dashboard/finance/refunds/${r.id}`}
+                  href={dashHref(`/finance/refunds/${r.id}`)}
                   className="flex items-center gap-3 -mx-2 rounded-lg px-2 py-1 hover:bg-muted/40"
                 >
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--settle-bg)] text-[var(--settle)]">
@@ -598,14 +599,14 @@ export default function TransactionDetailPage() {
 
       {/* Actions */}
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Link href={`/dashboard/orders/${order.id}`} className="flex-1">
+        <Link href={dashHref(`/orders/${order.id}`)} className="flex-1">
           <Button variant="outline" className="h-11 w-full">
             View order details
           </Button>
         </Link>
         {data.payment.status === 'success' && refundable > 0 && (
           <div className="flex-1">
-            <Link href={`/dashboard/finance/transaction/${order.id}/refund`}><Button className="h-11 w-full gap-2 bg-rose-600 text-white hover:bg-rose-700"><Undo2 className="h-4 w-4" />Request refund</Button></Link>
+            <Link href={dashHref(`/finance/transaction/${order.id}/refund`)}><Button className="h-11 w-full gap-2 bg-rose-600 text-white hover:bg-rose-700"><Undo2 className="h-4 w-4" />Request refund</Button></Link>
             <p className="mt-2 text-center text-xs text-muted-foreground">The {NGN(order.service_fee_amount)} service fee is not refundable</p>
           </div>
         )}
@@ -620,7 +621,7 @@ function Header({ right }: { right?: React.ReactNode } = {}) {
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-2">
-        <Link href="/dashboard/finance">
+        <Link href={dashHref("/finance")}>
           <Button variant="outline" size="sm" className="h-8">
             <ArrowLeft className="mr-1 h-4 w-4" />
             Back

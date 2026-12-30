@@ -8,6 +8,7 @@ import {
   loadTableLabels,
 } from '@/lib/delivery/storage';
 import { prepMinutesOr } from '@/lib/delivery/estimate';
+import { RATE_LIMITS, enforceRateLimit } from '@/lib/rate-limit';
 import { mapboxConfigured } from '@/lib/mapbox/server';
 import {
   getBusinessHours,
@@ -38,6 +39,10 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
+    // Public by necessity: 120 requests a minute per IP, before any query runs.
+    const limited = await enforceRateLimit(request, RATE_LIMITS.publicSearchIp);
+    if (limited) return limited;
+
     const { slug } = await params;
 
     // -------- Business lookup --------

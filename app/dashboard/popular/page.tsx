@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { dashHref } from '@/lib/links';
 import {
   Plus,
   Search,
@@ -184,7 +185,7 @@ export default function PopularDishesPage() {
             Spotlight your best-sellers and signature combinations.
           </p>
         </div>
-        <Link href="/dashboard/popular/new">
+        <Link href={dashHref("/popular/new")}>
           <Button className="w-full gap-2 sm:w-auto">
             <Plus className="h-4 w-4" />
             Feature a dish
@@ -277,7 +278,7 @@ export default function PopularDishesPage() {
               </EmptyDescription>
               {dishes.length === 0 && (
                 <Link
-                  href="/dashboard/popular/new"
+                  href={dashHref("/popular/new")}
                   className="mt-4 inline-block"
                 >
                   <Button className="gap-2">
@@ -382,7 +383,7 @@ export default function PopularDishesPage() {
 
                       <div className="grid grid-cols-3 gap-2 border-t border-border/60 pt-3">
                         <Link
-                          href={`/dashboard/popular/edit/${dish.id}`}
+                          href={dashHref(`/popular/edit/${dish.id}`)}
                           className="col-span-1"
                         >
                           <Button

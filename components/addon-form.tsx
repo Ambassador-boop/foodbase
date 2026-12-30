@@ -10,6 +10,7 @@ import { AlertCircle, Upload, X, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import { publicEnv } from '@/lib/env-public';
 import { apiErrorMessage } from '@/lib/api/errors';
+import { dashHref } from '@/lib/links';
 
 interface MenuItem {
   id: string;
@@ -210,7 +211,7 @@ export default function AddonForm({ addon, isEditing = false }: AddonFormProps) 
         return;
       }
 
-      router.push('/dashboard/addons');
+      router.push(dashHref('/addons'));
     } catch (err) {
       setError('An error occurred. Please try again.');
       console.error(err);

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { AlertCircle } from 'lucide-react'
+import { dashHref } from '@/lib/links';
 
 interface UserProfile {
   id: string
@@ -256,7 +257,7 @@ export default function ProfilePage() {
               </svg>
               <h2 className="text-lg font-semibold text-card-foreground">Businesses</h2>
             </div>
-            <Link href="/dashboard/profile/businesses">
+            <Link href={dashHref("/profile/businesses")}>
               <button className="inline-flex items-center justify-center px-3 py-1.5 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 transition-opacity duration-200 gap-2 text-xs">
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -306,7 +307,7 @@ export default function ProfilePage() {
               <h2 className="text-lg font-semibold text-card-foreground">Bank Details</h2>
             </div>
             <p className="text-muted-foreground text-xs mb-4">Manage your bank account for withdrawals</p>
-            <Link href="/dashboard/profile/bank-details">
+            <Link href={dashHref("/profile/bank-details")}>
               <button className="w-full inline-flex items-center justify-center px-3 py-1.5 bg-primary text-primary-foreground rounded-lg font-medium text-sm hover:opacity-90 transition-opacity duration-200 gap-2">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -325,7 +326,7 @@ export default function ProfilePage() {
               <h2 className="text-lg font-semibold text-card-foreground">Share Business</h2>
             </div>
             <p className="text-muted-foreground text-xs mb-4">Collaborate with team members</p>
-            <Link href="/dashboard/share">
+            <Link href={dashHref("/share")}>
               <button className="w-full inline-flex items-center justify-center px-3 py-1.5 bg-primary text-primary-foreground rounded-lg font-medium text-sm hover:opacity-90 transition-opacity duration-200 gap-2">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />

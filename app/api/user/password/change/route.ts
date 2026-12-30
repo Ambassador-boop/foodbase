@@ -1,20 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { verifyJWT, verifyPassword, hashPassword } from '@/lib/auth';
+import { hashPassword, tokenFromCookies, verifyJWT, verifyPassword } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { requireTicket } from '@/lib/security/pin';
 import { parseBody, fail } from '@/lib/api';
 import { handleUnexpected } from '@/lib/api/handler';
+import { validatePassword } from '@/lib/password';
+import { getSession, revokeOtherSessions } from '@/lib/session';
+import { recordAudit } from '@/lib/audit';
+import { clientIp } from '@/lib/rate-limit';
 
 function getUserId(req: NextRequest) {
-  const token = req.headers.get('authorization')?.replace('Bearer ', '') || req.cookies.get('auth_token')?.value;
+  const token = req.headers.get('authorization')?.replace('Bearer ', '') || tokenFromCookies(req);
   return token ? verifyJWT(token).then((p) => p ? String((p as any).userId || (p as any).id) : null) : Promise.resolve(null);
 }
 function rowsOf(raw: any): any[] { return Array.isArray(raw) ? raw : raw?.rows ?? []; }
 
 const ChangePasswordBody = z.object({
   currentPassword: z.string().min(1, 'Current password is incorrect').max(200),
-  newPassword: z.string().min(8, 'New password must be at least 8 characters').max(200),
+  newPassword: z.string().min(1, 'Choose a new password').max(200),
   confirmPassword: z.string().min(1, 'Passwords do not match').max(200),
   authorizationTicket: z.string().max(200).optional(),
 });
@@ -46,8 +50,27 @@ export async function POST(req: NextRequest) {
     if (!business) return fail('BUSINESS_NOT_FOUND', 'Business not found', 404);
     if (!await requireTicket({ ticket: authorizationTicket, userId, businessId: business.id, action: 'password_change', bind: {} })) return fail('PIN_REQUIRED', 'PIN authorization required', 403);
 
+    const policy = validatePassword(newPassword);
+    if (!policy.ok) return fail('WEAK_PASSWORD', policy.message, 422, { newPassword: [policy.message] });
+
     const hash = await hashPassword(newPassword);
     await db.query('UPDATE users SET password_hash=$1, updated_at=NOW() WHERE id=$2', [hash, userId]);
+
+    // Every other device is signed out; the one doing the change stays.
+    const session = await getSession();
+    await revokeOtherSessions(userId, { exceptSessionId: session?.id ?? null, reason: 'password_changed' });
+
+    await recordAudit({
+      actorUserId: userId,
+      actorRole: session?.activeRole ?? null,
+      action: 'auth.password_changed',
+      targetType: 'user',
+      targetId: userId,
+      metadata: { pinAuthorized: true },
+      ip: clientIp(req),
+      userAgent: req.headers.get('user-agent'),
+    });
+
     return NextResponse.json({ success: true });
   } catch (error) { return handleUnexpected(error, { where: 'POST /api/user/password/change', request: req }); }
 }

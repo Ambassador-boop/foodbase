@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { maskEmail } from '@/lib/mask';
 import { refundAmountNaira } from '@/lib/refund-amount';
 import { env } from '@/lib/env';
@@ -108,7 +108,7 @@ export async function GET(
   try {
     const token =
       request.headers.get('authorization')?.replace('Bearer ', '') ||
-      request.cookies.get('auth_token')?.value;
+      tokenFromCookies(request);
     if (!token) {
       return fail('UNAUTHORIZED', 'Unauthorized', 401);
     }

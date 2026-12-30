@@ -6,6 +6,7 @@ import { ArrowDownToLine, ArrowUpRight, Undo2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { dashHref } from '@/lib/links';
 import {
   ActivityRow,
   DayGroup,
@@ -93,7 +94,7 @@ export default function FinancePage() {
         String(transaction.payment_method || '').toLowerCase() === 'paystack'
           ? 'Online payment'
           : transaction.payment_method || 'Online payment',
-      href: `/dashboard/finance/transaction/${transaction.order_id}`,
+      href: dashHref(`/finance/transaction/${transaction.order_id}`),
       created_at: transaction.created_at,
     }))
 
@@ -112,7 +113,7 @@ export default function FinancePage() {
         Number(withdrawal.withdrawal_fee) > 0
           ? `includes ${formatNaira(withdrawal.withdrawal_fee)} fee`
           : undefined,
-      href: `/dashboard/finance/withdrawal/${withdrawal.id}`,
+      href: dashHref(`/finance/withdrawal/${withdrawal.id}`),
       created_at: withdrawal.created_at,
     }))
 
@@ -122,7 +123,7 @@ export default function FinancePage() {
       amount: -Number(refund.amount || 0),
       title: 'Refund',
       subtitle: refund.customer_name || `Order ${String(refund.order_id).slice(0, 8)}`,
-      href: `/dashboard/finance/refunds/${refund.id}`,
+      href: dashHref(`/finance/refunds/${refund.id}`),
       created_at: refund.created_at,
     }))
 
@@ -134,7 +135,7 @@ export default function FinancePage() {
       subtitle: `${settlement.transaction_count} ${
         Number(settlement.transaction_count) === 1 ? 'order' : 'orders'
       } moved to available`,
-      href: `/dashboard/finance/settlement/${String(settlement.settlement_date).slice(0, 10)}`,
+      href: dashHref(`/finance/settlement/${String(settlement.settlement_date).slice(0, 10)}`),
       created_at: settlement.last_settlement_time,
     }))
 
@@ -242,7 +243,7 @@ export default function FinancePage() {
                 ? `Balance record differs by ${formatNaira(Math.abs(pendingGap))} from itemised settlements`
                 : null
             }
-            onWithdraw={() => location.assign('/dashboard/finance/withdraw')}
+            onWithdraw={() => location.assign(dashHref('/finance/withdraw'))}
           />
 
           <div className="grid grid-cols-3 gap-2">

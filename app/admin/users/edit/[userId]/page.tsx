@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { AlertCircle, ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { apiErrorMessage } from '@/lib/api/errors';
+import { adminHref } from '@/lib/links';
 
 interface User {
   id: string;
@@ -69,7 +70,7 @@ export default function EditUserPage() {
         throw new Error(apiErrorMessage(data, 'Failed to update user'));
       }
 
-      router.push('/admin/users');
+      router.push(adminHref('/users'));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -88,7 +89,7 @@ export default function EditUserPage() {
   if (!formData) {
     return (
       <div className="space-y-4">
-        <Link href="/admin/users" className="flex items-center gap-2 text-primary text-sm hover:underline">
+        <Link href={adminHref("/users")} className="flex items-center gap-2 text-primary text-sm hover:underline">
           <ChevronLeft className="w-4 h-4" />
           Back to Users
         </Link>
@@ -101,7 +102,7 @@ export default function EditUserPage() {
 
   return (
     <div className="space-y-4">
-      <Link href="/admin/users" className="flex items-center gap-2 text-primary text-sm hover:underline">
+      <Link href={adminHref("/users")} className="flex items-center gap-2 text-primary text-sm hover:underline">
         <ChevronLeft className="w-4 h-4" />
         Back to Users
       </Link>

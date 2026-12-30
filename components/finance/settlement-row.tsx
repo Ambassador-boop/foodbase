@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 
 import { NGN } from '@/components/finance/money'
+import { dashHref } from '@/lib/links';
 import {
   RefundBadge,
   RefundedAmount,
@@ -60,7 +61,7 @@ export function SettlementRow({
 
   return (
     <Link
-      href={`/dashboard/finance/transaction/${row.order_id}`}
+      href={dashHref(`/finance/transaction/${row.order_id}`)}
       className="flex items-center gap-3 border-b border-border py-3.5 transition-colors last:border-0 hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
     >
       <div className="min-w-0 flex-1">

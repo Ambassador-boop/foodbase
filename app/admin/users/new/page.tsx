@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { AlertCircle, ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { apiErrorMessage } from '@/lib/api/errors';
+import { adminHref } from '@/lib/links';
 
 export default function NewUserPage() {
   const router = useRouter();
@@ -46,7 +47,7 @@ export default function NewUserPage() {
         throw new Error(apiErrorMessage(data, 'Failed to create user'));
       }
 
-      router.push('/admin/users');
+      router.push(adminHref('/users'));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -56,7 +57,7 @@ export default function NewUserPage() {
 
   return (
     <div className="space-y-4">
-      <Link href="/admin/users" className="flex items-center gap-2 text-primary text-sm hover:underline">
+      <Link href={adminHref("/users")} className="flex items-center gap-2 text-primary text-sm hover:underline">
         <ChevronLeft className="w-4 h-4" />
         Back to Users
       </Link>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { dashHref } from '@/lib/links';
 import {
   ExternalLink,
   Maximize2,
@@ -266,7 +267,6 @@ export function KitchenBoard({ businessName }: { businessName: string }) {
       acknowledged = false;
     }
     if (!acknowledged && settings.sound) setGateOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const acknowledgeGate = useCallback((enabled: boolean) => {
@@ -504,7 +504,7 @@ export function KitchenBoard({ businessName }: { businessName: string }) {
           >
             <RefreshCw className="size-4" aria-hidden="true" />
           </button>
-          <Link href="/dashboard/orders" className="kds-btn">
+          <Link href={dashHref("/orders")} className="kds-btn">
             <ExternalLink className="size-4" aria-hidden="true" />
             Orders
           </Link>

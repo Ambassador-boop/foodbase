@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { requireAdmin, isAdminAuth } from '@/lib/admin-auth';
+import { requirePermission } from '@/lib/session';
+import { recordAudit } from '@/lib/audit';
+import { clientIp } from '@/lib/rate-limit';
 import { normalizeAmount, requireTicket } from '@/lib/security/pin';
 import { createAdminRecipient, initiateAdminTransfer, newAdminTransferIds, ProviderRejected, ProviderUnreachable, reconcileAdminTransfers, reverseAdminTransfer, rowsOf, syncAdminTransfer, verifyAdminTransfer } from '@/lib/admin-transfers';
 import { env } from '@/lib/env';
@@ -22,7 +24,7 @@ const AdminWithdrawalBody = z.object({
 import { fail } from '@/lib/api';
 
 export async function GET(req: NextRequest) {
-  const auth = await requireAdmin(req); if (!isAdminAuth(auth)) return auth;
+  const auth = await requirePermission('withdrawals.view'); if (!auth.ok) return auth.response;
   try {
     await reconcileAdminTransfers('admin_withdrawal');
     const legacy: any = await db.query('SELECT id,amount,bank_code,account_number,account_name,paystack_transfer_id,status,created_at,updated_at FROM admin_withdrawals ORDER BY created_at DESC');
@@ -32,7 +34,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAdmin(req); if (!isAdminAuth(auth)) return auth;
+  const auth = await requirePermission('withdrawals.manage'); if (!auth.ok) return auth.response;
   let transferId = ''; let body: any;
   try {
     body = await req.json(); const amount = Number(body.amount);
@@ -41,13 +43,25 @@ export async function POST(req: NextRequest) {
     const bankRaw: any = await db.query('SELECT bank_code,account_number,account_name FROM admin_bank_details WHERE is_active=true LIMIT 1'); const bank = rowsOf(bankRaw)[0];
     if (!bank) return fail('BANK_ACCOUNT_SET', 'Bank Account Not Set Up', 400);
     const bind = { amount: normalizeAmount(amount), account: `${bank.bank_code}:${bank.account_number}` };
-    if (!(await requireTicket({ ticket: body.authorizationTicket, userId: auth.userId, businessId: null, action: 'admin_withdrawal', bind }))) return fail('PIN_REQUIRED', 'PIN authorization required', 403);
+    if (!(await requireTicket({ ticket: body.authorizationTicket, userId: auth.session.userId, businessId: null, action: 'admin_withdrawal', bind }))) return fail('PIN_REQUIRED', 'PIN authorization required', 403);
     const ids = newAdminTransferIds('adm'); transferId = ids.id;
-    const reservedRaw: any = await db.query('SELECT fb_admin_reserve_transfer($1,$2,$3,$4,$5,$6,$7,$8,$9) AS result', ['admin_withdrawal', amount, ids.id, ids.reference, bank.bank_code, bank.account_number, bank.account_name, auth.userId, 100]);
+    const reservedRaw: any = await db.query('SELECT fb_admin_reserve_transfer($1,$2,$3,$4,$5,$6,$7,$8,$9) AS result', ['admin_withdrawal', amount, ids.id, ids.reference, bank.bank_code, bank.account_number, bank.account_name, auth.session.userId, 100]);
     const reserved = typeof rowsOf(reservedRaw)[0]?.result === 'string' ? JSON.parse(rowsOf(reservedRaw)[0].result) : rowsOf(reservedRaw)[0]?.result || {};
     if (reserved.status === 'below_minimum') return fail('MINIMUM_WITHDRAWAL_100', 'Minimum withdrawal is ₦100', 400);
     if (reserved.status === 'insufficient_balance') return fail('INSUFFICIENT_AVAILABLE_BALANCE', 'Insufficient available balance', 400);
     if (reserved.status !== 'reserved') return fail('WITHDRAWAL_RESERVED', 'Withdrawal could not be reserved', 400);
+    // Money leaving the platform: recorded before the provider is called, so the
+    // attempt exists even if the transfer never confirms.
+    await recordAudit({
+      actorUserId: auth.session.userId,
+      actorRole: auth.session.activeRole,
+      action: 'withdrawal.approved',
+      targetType: 'admin_transfer',
+      targetId: ids.id,
+      metadata: { amount, bank_code: bank.bank_code, account_number: bank.account_number },
+      ip: clientIp(req),
+      userAgent: req.headers.get('user-agent'),
+    });
     try {
       if (!env.PAYSTACK_SECRET_KEY) throw new ProviderUnreachable('Paystack is not configured');
       const recipient = await createAdminRecipient(bank.account_number, bank.bank_code, bank.account_name);

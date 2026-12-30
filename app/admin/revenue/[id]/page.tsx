@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, AlertCircle, Loader } from 'lucide-react';
 import { apiErrorMessage } from '@/lib/api/errors';
+import { adminHref } from '@/lib/links';
 
 interface TransactionDetails {
   transaction: {
@@ -93,7 +94,7 @@ export default function TransactionDetailsPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <Link href="/admin/revenue/transactions">
+          <Link href={adminHref("/revenue/transactions")}>
             <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
               <ArrowLeft className="w-4 h-4" />
             </Button>
@@ -115,7 +116,7 @@ export default function TransactionDetailsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <Link href="/admin/revenue/transactions">
+        <Link href={adminHref("/revenue/transactions")}>
           <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
             <ArrowLeft className="w-4 h-4" />
           </Button>

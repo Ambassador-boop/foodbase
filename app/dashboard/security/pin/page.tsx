@@ -1,2 +1,3 @@
 import { redirect } from 'next/navigation';
-export default function PinPage() { redirect('/dashboard/security'); }
+import { dashHref } from '@/lib/links';
+export default function PinPage() { redirect(dashHref('/security')); }

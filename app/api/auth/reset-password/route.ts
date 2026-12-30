@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getOne, query } from '@/lib/db';
 import { hashPassword } from '@/lib/auth';
+import { validatePassword } from '@/lib/password';
+import { revokeOtherSessions } from '@/lib/session';
+import { recordAudit } from '@/lib/audit';
+import { clientIp } from '@/lib/rate-limit';
 import { parseBody, fail } from '@/lib/api';
 import { handleUnexpected } from '@/lib/api/handler';
 import { RATE_LIMITS, enforceRateLimit } from '@/lib/rate-limit';
@@ -9,7 +13,7 @@ import { RATE_LIMITS, enforceRateLimit } from '@/lib/rate-limit';
 const ResetPasswordBody = z.object({
   otpId: z.string().trim().min(1, 'This reset link is incomplete').max(100),
   otp: z.string().trim().regex(/^\d{4,8}$/, 'Enter the code from your email'),
-  newPassword: z.string().min(8, 'Password must be at least 8 characters').max(200),
+  newPassword: z.string().min(1, 'Choose a new password').max(200),
 });
 
 export async function POST(request: NextRequest) {
@@ -17,6 +21,10 @@ export async function POST(request: NextRequest) {
     const parsed = await parseBody(request, ResetPasswordBody, 'Check the code and your new password.');
     if (!parsed.ok) return parsed.response;
     const { otpId, otp, newPassword } = parsed.data;
+
+    // The same policy as sign-up: 10 characters, and not a common password.
+    const policy = validatePassword(newPassword);
+    if (!policy.ok) return fail('WEAK_PASSWORD', policy.message, 422, { newPassword: [policy.message] });
 
     // 10 attempts per 10 minutes per connection, and the same again per reset
     // request, so neither one IP nor one code can be guessed through.
@@ -60,6 +68,20 @@ export async function POST(request: NextRequest) {
       'UPDATE password_reset_otps SET is_verified = true WHERE id = $1',
       [otpId]
     );
+
+    // A reset means the old password is gone: every other session goes with it.
+    await revokeOtherSessions(String(otpRecord.user_id), { reason: 'password_reset' });
+
+    await recordAudit({
+      actorUserId: String(otpRecord.user_id),
+      actorRole: null,
+      action: 'auth.password_reset',
+      targetType: 'user',
+      targetId: String(otpRecord.user_id),
+      metadata: { via: 'email_otp' },
+      ip: clientIp(request),
+      userAgent: request.headers.get('user-agent'),
+    });
 
     return NextResponse.json(
       { 

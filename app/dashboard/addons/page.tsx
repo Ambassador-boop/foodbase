@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { dashHref } from '@/lib/links';
 import {
   Plus,
   AlertCircle,
@@ -179,7 +180,7 @@ export default function AddonsPage() {
               their orders.
             </p>
           </div>
-          <Link href="/dashboard/addons/new">
+          <Link href={dashHref("/addons/new")}>
             <Button className="h-9 text-xs bg-white text-primary hover:bg-white/90">
               <Plus className="w-3.5 h-3.5 mr-1.5" />
               Create Add-on
@@ -266,7 +267,7 @@ export default function AddonsPage() {
               : 'Try a different search or filter.'}
           </p>
           {addons.length === 0 && (
-            <Link href="/dashboard/addons/new">
+            <Link href={dashHref("/addons/new")}>
               <Button className="h-9 text-xs">
                 <Plus className="w-3.5 h-3.5 mr-1.5" />
                 Create your first add-on
@@ -426,7 +427,7 @@ function AddonCard({
 
         <div className="grid grid-cols-3 gap-1.5 mt-auto">
           <Link
-            href={`/dashboard/addons/edit/${addon.id}`}
+            href={dashHref(`/addons/edit/${addon.id}`)}
             className="col-span-1"
           >
             <Button variant="outline" className="w-full h-8 text-[11px] px-1">

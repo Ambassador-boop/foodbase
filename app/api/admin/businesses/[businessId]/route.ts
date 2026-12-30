@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getTokenFromRequest, verifyToken } from '@/lib/auth';
+import { requirePermission } from '@/lib/session';
 import { sql } from '@/lib/db';
 
 export async function GET(
@@ -7,18 +7,8 @@ export async function GET(
   { params }: { params: Promise<{ businessId: string }> }
 ) {
   try {
-    const token = await getTokenFromRequest(request);
-
-    if (!token) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const verified = await verifyToken(token);
-    const role = verified?.role as string;
-
-    if (role !== 'admin') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+    const auth = await requirePermission('businesses.view')
+    if (!auth.ok) return auth.response
 
     const { businessId } = await params;
     const business = await sql.query(
@@ -45,18 +35,8 @@ export async function PUT(
   { params }: { params: Promise<{ businessId: string }> }
 ) {
   try {
-    const token = await getTokenFromRequest(request);
-
-    if (!token) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const verified = await verifyToken(token);
-    const role = verified?.role as string;
-
-    if (role !== 'admin') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+    const auth = await requirePermission('businesses.manage')
+    if (!auth.ok) return auth.response
 
     const {
       name,
@@ -116,18 +96,8 @@ export async function DELETE(
   { params }: { params: Promise<{ businessId: string }> }
 ) {
   try {
-    const token = await getTokenFromRequest(request);
-
-    if (!token) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const verified = await verifyToken(token);
-    const role = verified?.role as string;
-
-    if (role !== 'admin') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+    const auth = await requirePermission('businesses.manage')
+    if (!auth.ok) return auth.response
 
     const { businessId } = await params;
     await sql.query('DELETE FROM businesses WHERE id = $1', [businessId]);

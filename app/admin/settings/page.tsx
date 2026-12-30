@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useState } from 'react';
+import { adminHref } from '@/lib/links';
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState({
@@ -92,7 +93,7 @@ export default function SettingsPage() {
         <p className="text-xs text-muted-foreground mb-4">
           Configure tiered service fees for orders based on order totals
         </p>
-        <a href="/admin/settings/service-fee">
+        <a href={adminHref("/settings/service-fee")}>
           <Button className="w-full h-8 text-xs bg-primary text-white hover:bg-primary-dark">
             Configure Service Fees
           </Button>
@@ -105,7 +106,7 @@ export default function SettingsPage() {
         <p className="text-xs text-muted-foreground mb-4">
           Set up your bank account for revenue withdrawals
         </p>
-        <a href="/admin/settings/bank-details">
+        <a href={adminHref("/settings/bank-details")}>
           <Button className="w-full h-8 text-xs bg-primary text-white hover:bg-primary-dark">
             Manage Bank Account
           </Button>

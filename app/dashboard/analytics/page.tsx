@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { dashHref } from '@/lib/links';
 import {
   ArrowLeft,
   BarChart3,
@@ -29,7 +30,7 @@ export default function AnalyticsPage() {
       <header className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-5 sm:p-6 shadow-sm">
         <div className="flex items-start gap-3">
           <Link
-            href="/dashboard"
+            href={dashHref("/")}
             className="w-9 h-9 rounded-lg border border-border bg-background hover:bg-muted flex items-center justify-center transition-colors flex-shrink-0"
             aria-label="Back to dashboard"
           >

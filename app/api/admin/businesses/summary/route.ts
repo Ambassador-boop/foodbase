@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getTokenFromRequest, verifyToken } from '@/lib/auth'
+import { requirePermission } from '@/lib/session'
 import { resolveAdminPeriod, serialisePeriod } from '@/lib/admin-period'
 import { getBusinessPerformance } from '@/lib/admin-analytics'
 
@@ -7,9 +7,8 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
   try {
-    const token = await getTokenFromRequest(request)
-    const user = token ? await verifyToken(token) : null
-    if (!user || user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    const auth = await requirePermission('businesses.view')
+    if (!auth.ok) return auth.response
 
     const params = request.nextUrl.searchParams
     const period = resolveAdminPeriod({ range: params.get('range'), from: params.get('from'), to: params.get('to') })

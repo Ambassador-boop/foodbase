@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { comparePin } from '@/lib/pin-utils';
 import { db } from '@/lib/db';
 import { env } from '@/lib/env';
+import { recordAudit } from '@/lib/audit';
 
 export const PIN_MAX_ATTEMPTS = 5;
 export const PIN_LOCK_MINUTES = 15;
@@ -40,7 +41,23 @@ export async function verifyPinAndIssueTicket(input: { userId: string; businessI
 export async function consumeTicket(input: { ticket: string; userId: string; businessId: string | null; action: string; bind: Record<string, string> }): Promise<boolean> {
   const raw = await db.query('SELECT fb_consume_authorization($1,$2,$3,$4,$5::jsonb) AS result', [input.ticket, input.userId, input.businessId, input.action, JSON.stringify(input.bind)]);
   const result = jsonResult(rowsOf(raw)[0]?.result);
-  return result === true || result?.ok === true || result?.authorized === true || result?.valid === true;
+  const authorized = result === true || result?.ok === true || result?.authorized === true || result?.valid === true;
+
+  // Every action that needed a PIN leaves a row. The ticket, the PIN and the
+  // bind values (which can contain account numbers) are never recorded: only
+  // which action was authorized, and for which business.
+  if (authorized) {
+    await recordAudit({
+      actorUserId: input.userId,
+      actorRole: null,
+      action: 'pin.authorized',
+      targetType: input.businessId ? 'business' : 'platform',
+      targetId: input.businessId,
+      metadata: { action: input.action },
+    });
+  }
+
+  return authorized;
 }
 
 export async function requireTicket(input: { ticket?: string; userId: string; businessId: string | null; action: string; bind: Record<string, string> }): Promise<boolean> {

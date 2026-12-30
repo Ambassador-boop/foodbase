@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminAuth, requireAdmin } from '@/lib/admin-auth';
+import { requirePermission } from '@/lib/session';
 import { getOne } from '@/lib/db';
 import {
   getSchemaSupport,
@@ -22,8 +22,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ businessId: string }> },
 ) {
-  const auth = await requireAdmin(request);
-  if (!isAdminAuth(auth)) return auth;
+  const auth = await requirePermission('businesses.manage'); if (!auth.ok) return auth.response;
 
   try {
     const { businessId } = await params;

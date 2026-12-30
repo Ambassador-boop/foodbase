@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getTokenFromRequest, verifyToken } from '@/lib/auth'
+import { requirePermission } from '@/lib/session'
 import { getOne } from '@/lib/db'
 import { fail } from '@/lib/api';
 
@@ -8,24 +8,23 @@ export const dynamic = 'force-dynamic'
 /** Identity shown in the admin top bar. Admins only. */
 export async function GET(request: NextRequest) {
   try {
-    const token = await getTokenFromRequest(request)
-    const payload = token ? await verifyToken(token) : null
-    if (!payload || payload.role !== 'admin') {
-      return fail('FORBIDDEN', 'Forbidden', 403)
-    }
+    const auth = await requirePermission('dashboard.view')
+    if (!auth.ok) return auth.response
 
     const user = await getOne(
       'SELECT id, email, first_name, last_name, role::text AS role FROM users WHERE id = $1',
-      [String((payload as Record<string, unknown>).userId ?? '')],
+      [auth.session.userId],
     ) as { id: string; email: string; first_name: string | null; last_name: string | null; role: string } | null
 
     const name = [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim()
 
     return NextResponse.json({
-      userId: String((payload as Record<string, unknown>).userId ?? ''),
+      userId: auth.session.userId,
       email: user?.email ?? null,
       name: name || 'Platform admin',
-      role: payload.role,
+      role: auth.session.activeRole,
+      adminRole: auth.session.adminRole,
+      permissions: auth.session.permissions,
     })
   } catch (error) {
     console.error('[admin] me failed', error)

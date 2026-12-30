@@ -7,6 +7,7 @@ import { AlertCircle, ChevronLeft, Edit2, MapPin, Table2, Trash2 } from 'lucide-
 import Link from 'next/link';
 import Image from 'next/image';
 import { apiErrorMessage } from '@/lib/api/errors';
+import { adminHref } from '@/lib/links';
 
 interface Business {
   id: string;
@@ -105,7 +106,7 @@ export default function BusinessDetailPage() {
         throw new Error(apiErrorMessage(data, 'Request failed'));
       }
 
-      router.push('/admin/businesses');
+      router.push(adminHref('/businesses'));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete business');
       setDeleting(false);
@@ -123,7 +124,7 @@ export default function BusinessDetailPage() {
   if (!business) {
     return (
       <div className="space-y-4">
-        <Link href="/admin/businesses" className="flex items-center gap-2 text-primary text-sm hover:underline">
+        <Link href={adminHref("/businesses")} className="flex items-center gap-2 text-primary text-sm hover:underline">
           <ChevronLeft className="w-4 h-4" />
           Back to Businesses
         </Link>
@@ -136,7 +137,7 @@ export default function BusinessDetailPage() {
 
   return (
     <div className="space-y-4">
-      <Link href="/admin/businesses" className="flex items-center gap-2 text-primary text-sm hover:underline">
+      <Link href={adminHref("/businesses")} className="flex items-center gap-2 text-primary text-sm hover:underline">
         <ChevronLeft className="w-4 h-4" />
         Back to Businesses
       </Link>
@@ -336,7 +337,7 @@ export default function BusinessDetailPage() {
 
           {/* Actions */}
           <div className="bg-white border border-border rounded-lg p-4 space-y-2">
-            <Link href={`/admin/businesses/edit/${businessId}`} className="block">
+            <Link href={adminHref(`/businesses/edit/${businessId}`)} className="block">
               <Button className="w-full h-8 text-xs bg-primary text-white hover:bg-primary-dark flex items-center justify-center gap-2">
                 <Edit2 className="w-4 h-4" />
                 Edit Business
