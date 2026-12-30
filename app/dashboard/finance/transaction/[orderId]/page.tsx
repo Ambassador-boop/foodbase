@@ -158,6 +158,7 @@ export default function TransactionDetailPage() {
 
   useEffect(() => {
     if (orderId) fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderId]);
 
   const order = data?.order;
@@ -472,6 +473,7 @@ export default function TransactionDetailPage() {
               className="flex items-center gap-3 py-2.5"
             >
               {it.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={it.image}
                   alt={it.name || 'Item'}

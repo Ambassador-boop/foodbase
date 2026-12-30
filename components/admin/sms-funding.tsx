@@ -132,7 +132,7 @@ export function SmsFundingDialog({
     setInFlight(wallet?.inFlight ?? null)
     setSubmitting(false)
     reload()
-  }, [open])
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const fund = async () => {
     if (submitting || blocked) return
     if (!valid) { setError(`Minimum SMS funding is ${money(minFunding)}`); return }

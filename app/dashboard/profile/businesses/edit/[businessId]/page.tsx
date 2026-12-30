@@ -57,6 +57,7 @@ export default function EditBusinessPage() {
   useEffect(() => {
     if (!businessId) return
     fetchBusiness()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [businessId])
 
   const fetchBusiness = async () => {
