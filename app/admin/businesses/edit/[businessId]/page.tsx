@@ -9,6 +9,7 @@ import { AlertCircle, ChevronLeft, Upload, X } from 'lucide-react';
 import Link from 'next/link';
 import { uploadImage } from '@/lib/cloudinary';
 import { apiErrorMessage } from '@/lib/api/errors';
+import { adminHref } from '@/lib/links';
 
 interface Business {
   id: string;
@@ -103,7 +104,7 @@ export default function EditBusinessPage() {
         throw new Error(apiErrorMessage(data, 'Failed to update business'));
       }
 
-      router.push(`/admin/businesses/${businessId}`);
+      router.push(adminHref(`/businesses/${businessId}`));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -122,7 +123,7 @@ export default function EditBusinessPage() {
   if (!formData) {
     return (
       <div className="space-y-4">
-        <Link href="/admin/businesses" className="flex items-center gap-2 text-primary text-sm hover:underline">
+        <Link href={adminHref("/businesses")} className="flex items-center gap-2 text-primary text-sm hover:underline">
           <ChevronLeft className="w-4 h-4" />
           Back to Businesses
         </Link>
@@ -135,7 +136,7 @@ export default function EditBusinessPage() {
 
   return (
     <div className="space-y-4">
-      <Link href={`/admin/businesses/${businessId}`} className="flex items-center gap-2 text-primary text-sm hover:underline">
+      <Link href={adminHref(`/businesses/${businessId}`)} className="flex items-center gap-2 text-primary text-sm hover:underline">
         <ChevronLeft className="w-4 h-4" />
         Back to Business
       </Link>

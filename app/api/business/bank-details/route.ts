@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireTicket } from '@/lib/security/pin';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { getActiveBusinessForUser } from '@/lib/active-business';
 import { getBankName } from '@/lib/banks';
 import { env } from '@/lib/env';
 import { z } from 'zod';
 import { fail, parseBody } from '@/lib/api';
+import { recordAudit } from '@/lib/audit';
+import { clientIp } from '@/lib/rate-limit';
 
 function rowsOf(raw: any): any[] { return Array.isArray(raw) ? raw : raw?.rows ?? []; }
-async function getUserId(req: NextRequest) { const token = req.headers.get('authorization')?.replace('Bearer ', '') || req.cookies.get('auth_token')?.value; const payload = token ? await verifyJWT(token) : null; return payload ? (payload as any).userId || (payload as any).id : null; }
+async function getUserId(req: NextRequest) { const token = req.headers.get('authorization')?.replace('Bearer ', '') || tokenFromCookies(req); const payload = token ? await verifyJWT(token) : null; return payload ? (payload as any).userId || (payload as any).id : null; }
 
 /** Where a business's payouts go. Changing it requires a PIN ticket. */
 const BusinessBankBody = z.object({
@@ -48,6 +50,16 @@ export async function POST(req: NextRequest) {
     if (!response.ok || !holder) return fail('COULD_VERIFY_BANK', 'Could not verify this bank account', 400);
     const raw = await db.query('UPDATE businesses SET bank_code=$1, bank_account_number=$2, bank_account_holder=$3 WHERE id=$4 RETURNING id', [bankCode, accountNumber, holder, business.id]);
     if (!rowsOf(raw).length) return fail('BUSINESS_FOUND', 'Business not found', 404);
+    await recordAudit({
+      actorUserId: userId,
+      actorRole: 'business_owner',
+      action: 'bank_details.changed',
+      targetType: 'business',
+      targetId: business.id,
+      metadata: { bank_code: bankCode, account_number: accountNumber, account_holder: holder },
+      ip: clientIp(req),
+      userAgent: req.headers.get('user-agent'),
+    });
     return NextResponse.json({ message: 'Bank details updated' });
   } catch (error) { console.error('[v0] Failed to update bank details:', error); return fail('INTERNAL_SERVER_ERROR', 'Internal server error', 500); }
 }

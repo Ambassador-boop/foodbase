@@ -1,6 +1,7 @@
 import { getAll, getOne } from '@/lib/db'
 import { getPinStatus } from '@/lib/security/pin'
 import { featureAvailable, featureBatch } from '@/lib/features'
+import { dashUrl } from '@/lib/links';
 
 /**
  * Onboarding checklist.
@@ -143,7 +144,7 @@ export async function buildOnboarding(business: BusinessRow, userId: string): Pr
       why: 'Customers decide in the first two seconds. A name, a one-line description and a square logo are what they see at the top of your storefront.',
       minutes: 3,
       critical: true,
-      href: '/dashboard/profile',
+      href: dashUrl('/profile'),
       done: profileDone,
     },
     {
@@ -152,7 +153,7 @@ export async function buildOnboarding(business: BusinessRow, userId: string): Pr
       why: 'Card payments cannot reach you without a verified NUBAN. We resolve the account name with Paystack before saving it, so a typo is caught immediately.',
       minutes: 3,
       critical: true,
-      href: '/dashboard/finance',
+      href: dashUrl('/finance'),
       done: payoutDone,
     },
     {
@@ -161,7 +162,7 @@ export async function buildOnboarding(business: BusinessRow, userId: string): Pr
       why: 'The six-digit PIN is what stops someone with your password from moving money. Bank-detail changes and withdrawals both require it.',
       minutes: 2,
       critical: true,
-      href: '/dashboard/security',
+      href: dashUrl('/security'),
       done: pinDone,
     },
     {
@@ -170,7 +171,7 @@ export async function buildOnboarding(business: BusinessRow, userId: string): Pr
       why: 'A storefront with no dishes stays unlisted. One category with three or four items is enough to take a first order tonight.',
       minutes: 8,
       critical: true,
-      href: '/dashboard/menu',
+      href: dashUrl('/menu'),
       done: menuDone,
     },
     {
@@ -179,7 +180,7 @@ export async function buildOnboarding(business: BusinessRow, userId: string): Pr
       why: 'Hours show as open or closed on your storefront and set customer expectations. Orders outside those hours are still accepted by default, so a late order is never lost.',
       minutes: 2,
       critical: false,
-      href: '/dashboard/hours',
+      href: dashUrl('/hours'),
       done: hoursDone,
     },
     {
@@ -188,7 +189,7 @@ export async function buildOnboarding(business: BusinessRow, userId: string): Pr
       why: 'A delivery fee per area is more accurate than one flat fee. It also stops orders from streets you cannot reach in time.',
       minutes: 4,
       critical: false,
-      href: '/dashboard/delivery',
+      href: dashUrl('/delivery'),
       done: (deliveryAreaCount ?? 0) > 0,
       locked: !deliveryAvailable,
       lockedReason: deliveryAvailable
@@ -202,7 +203,7 @@ export async function buildOnboarding(business: BusinessRow, userId: string): Pr
       why: 'Labels let a dine-in order name the table it belongs to, so runners do not have to guess.',
       minutes: 2,
       critical: false,
-      href: '/dashboard/tables',
+      href: dashUrl('/tables'),
       done: (tableLabelCount ?? 0) > 0,
       locked: !tablesAvailable,
       lockedReason: tablesAvailable ? undefined : 'Table labels arrive with the dine-in tools.',

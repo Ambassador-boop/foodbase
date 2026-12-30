@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { PageContainer, PageHeader } from '@/components/dashboard';
 import { NotificationSettingsPanel } from '@/components/dashboard/notification-settings-panel';
+import { dashHref } from '@/lib/links';
 
 export const metadata: Metadata = {
   title: 'Notification settings — FoodBase',
@@ -17,7 +18,7 @@ export default function NotificationSettingsPage() {
           eyebrow="Settings"
           title="Notifications"
           description="Paid orders reach this device once, at the moment payment clears. Register the device, send a test, and decide how loud it should be."
-          backHref="/dashboard/settings"
+          backHref={dashHref("/settings")}
           backLabel="Settings"
         />
         <div className="mt-6">

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState, PageHeader, Panel, SearchField, StatusPill, TableSkeleton } from '@/components/admin/ui'
 import { count, dateWat } from '@/components/admin/format'
 import { apiErrorMessage } from '@/lib/api/errors';
+import { adminHref } from '@/lib/links';
 
 interface Business {
   id: string
@@ -89,10 +90,10 @@ export default function BusinessesPage() {
         actions={
           <>
             <Button asChild variant="outline" size="sm" className="h-9">
-              <Link href="/admin/businesses/performance">Performance</Link>
+              <Link href={adminHref("/businesses/performance")}>Performance</Link>
             </Button>
             <Button asChild size="sm" className="h-9 gap-1.5">
-              <Link href="/admin/businesses/register">
+              <Link href={adminHref("/businesses/register")}>
                 <Plus className="size-4" aria-hidden="true" />
                 Register business
               </Link>
@@ -126,7 +127,7 @@ export default function BusinessesPage() {
                 </Button>
               ) : (
                 <Button asChild size="sm">
-                  <Link href="/admin/businesses/register">Register business</Link>
+                  <Link href={adminHref("/businesses/register")}>Register business</Link>
                 </Button>
               )
             }
@@ -157,13 +158,13 @@ export default function BusinessesPage() {
                 </div>
                 <div className="mt-auto flex items-center gap-1.5 border-t border-border p-2">
                   <Button asChild variant="ghost" size="sm" className="h-8 flex-1 gap-1 text-[12px]">
-                    <Link href={`/admin/businesses/${business.id}`}>
+                    <Link href={adminHref(`/businesses/${business.id}`)}>
                       <Eye className="size-3.5" aria-hidden="true" />
                       View
                     </Link>
                   </Button>
                   <Button asChild variant="ghost" size="sm" className="h-8 flex-1 gap-1 text-[12px]">
-                    <Link href={`/admin/businesses/edit/${business.id}`}>
+                    <Link href={adminHref(`/businesses/edit/${business.id}`)}>
                       <Edit2 className="size-3.5" aria-hidden="true" />
                       Edit
                     </Link>

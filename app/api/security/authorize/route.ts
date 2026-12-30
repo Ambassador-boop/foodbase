@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { getActiveBusinessForUser } from '@/lib/active-business';
 import { db } from '@/lib/db';
 import { normalizeAmount, verifyPinAndIssueTicket } from '@/lib/security/pin';
@@ -8,7 +8,7 @@ import { parseBody, fail } from '@/lib/api';
 import { handleUnexpected } from '@/lib/api/handler';
 
 const rowsOf = (raw: any): any[] => Array.isArray(raw) ? raw : raw?.rows ?? [];
-async function identity(req: NextRequest) { const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') || req.cookies.get('auth_token')?.value; return token ? await verifyJWT(token) : null; }
+async function identity(req: NextRequest) { const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') || tokenFromCookies(req); return token ? await verifyJWT(token) : null; }
 
 const ADMIN_ACTIONS = ['sms_funding', 'admin_withdrawal', 'bank_account'] as const;
 const BUSINESS_ACTIONS = ['withdrawal', 'refund', 'password_change', 'profile_update'] as const;

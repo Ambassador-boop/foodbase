@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { ErrorState, KeyValue, Money, PageHeader, Panel, PanelSkeleton, StatusBadge, StatusPill } from '@/components/admin/ui'
 import { dateTimeWat, money } from '@/components/admin/format'
 import { useAdminData } from '@/components/admin/use-admin-data'
+import { adminHref } from '@/lib/links';
 
 interface DetailResponse {
   order: Record<string, any>
@@ -35,7 +36,7 @@ export default function TransactionDetailPage() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="sm" className="h-8 gap-1 px-2 text-[12px] text-muted-foreground">
-          <Link href="/admin/transactions">
+          <Link href={adminHref("/transactions")}>
             <ArrowLeft className="size-3.5" aria-hidden="true" />
             Transactions
           </Link>

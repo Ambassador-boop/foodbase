@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getTokenFromRequest, verifyToken } from '@/lib/auth'
+import { requirePermission } from '@/lib/session'
 import { query } from '@/lib/db'
 import { periodSqlParams, resolveAdminPeriod } from '@/lib/admin-period'
 import {
@@ -41,12 +41,15 @@ const PAID = "o.payment_status IN ('paid', 'completed')"
 
 export async function GET(request: NextRequest) {
   try {
-    const token = await getTokenFromRequest(request)
-    const user = token ? await verifyToken(token) : null
-    if (!user || user.role !== 'admin') return fail('FORBIDDEN', 'Forbidden', 403)
-
     const params = request.nextUrl.searchParams
     const type = (params.get('type') || 'businesses').toLowerCase()
+
+    // The export covers three areas, so the permission follows the type: a
+    // support admin can export businesses but not revenue.
+    const auth = await requirePermission(
+      type === 'revenue' ? 'revenue.view' : type === 'transactions' ? 'transactions.view' : 'businesses.view',
+    )
+    if (!auth.ok) return auth.response
     const period = resolveAdminPeriod({ range: params.get('range'), from: params.get('from'), to: params.get('to') })
     const stamp = `${period.start ? period.start.toISOString().slice(0, 10) : 'all-time'}_to_${period.end.toISOString().slice(0, 10)}`
 

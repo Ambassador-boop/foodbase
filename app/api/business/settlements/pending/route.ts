@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { db } from '@/lib/db'
-import { verifyJWT } from '@/lib/auth'
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { getActiveBusinessForUser } from '@/lib/active-business'
 
 const rowsOf = (raw: unknown): any[] =>
@@ -37,7 +37,7 @@ const isInProgress = (status: unknown) =>
 export async function GET(req: NextRequest) {
   try {
     const token =
-      req.cookies.get('auth_token')?.value ||
+      tokenFromCookies(req) ||
       req.headers.get('authorization')?.replace('Bearer ', '')
     const payload = token ? await verifyJWT(token) : null
     if (!payload) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

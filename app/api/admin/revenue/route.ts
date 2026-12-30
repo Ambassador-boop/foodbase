@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getTokenFromRequest, verifyToken } from '@/lib/auth'
+import { requirePermission } from '@/lib/session'
 import { getOne, query } from '@/lib/db'
 import { AdminPeriod, periodSqlParams, resolveAdminPeriod, serialisePeriod } from '@/lib/admin-period'
 import { getPaidSummary, getRevenueReconciliation, getSmsSummary, getWithdrawalSummary, num, round2 } from '@/lib/admin-analytics'
@@ -29,9 +29,8 @@ function previousWindow(period: AdminPeriod): AdminPeriod | null {
 
 export async function GET(request: NextRequest) {
   try {
-    const token = await getTokenFromRequest(request)
-    const user = token ? await verifyToken(token) : null
-    if (!user || user.role !== 'admin') return fail('FORBIDDEN', 'Forbidden', 403)
+    const auth = await requirePermission('revenue.view')
+    if (!auth.ok) return auth.response
 
     const parsedQuery = parseQuery(request, RevenueQuery, 'Choose a valid reporting period.')
     if (!parsedQuery.ok) return parsedQuery.response

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Target, Lightbulb, Users, Heart } from 'lucide-react';
 import { Logo } from '@/components/brand/logo';
+import { accountsUrl } from '@/lib/links';
 
 export const metadata = {
   title: 'About FoodBase - Our Story',
@@ -19,7 +20,7 @@ export default function AboutPage() {
             <span className="text-primary">FoodBase</span>
           </Link>
           <div className="flex items-center gap-3">
-            <Link href="/login">
+            <Link href={accountsUrl('/sign-in')}>
               <Button variant="outline" className="h-8 text-xs">
                 Log In
               </Button>
@@ -199,7 +200,7 @@ export default function AboutPage() {
           <p className="text-base opacity-90 mb-8 max-w-2xl mx-auto">
             Be part of a movement transforming how restaurants operate in Nigeria and across Africa.
           </p>
-          <Link href="/login">
+          <Link href={accountsUrl('/sign-in')}>
             <Button className="bg-white text-primary hover:bg-white/90 h-9 font-medium">
               Get Started Today
             </Button>

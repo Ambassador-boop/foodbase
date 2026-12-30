@@ -4,6 +4,7 @@ import * as React from 'react'
 import Link from 'next/link'
 import { Download, Info, ReceiptText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { adminHref } from '@/lib/links';
 import {
   DataTable,
   EmptyState,
@@ -173,7 +174,7 @@ export default function TransactionsPage() {
               columns={columns}
               caption="Paid orders with fees and settlement state"
               getRowKey={(row) => row.id}
-              getRowHref={(row) => `/admin/transactions/${row.order_id}`}
+              getRowHref={(row) => adminHref(`/transactions/${row.order_id}`)}
               initialSortKey="created_at"
               pageSize={25}
               empty={
@@ -203,7 +204,7 @@ export default function TransactionsPage() {
               }
               renderMobile={(row) => (
                 <MobileRow
-                  href={`/admin/transactions/${row.order_id}`}
+                  href={adminHref(`/transactions/${row.order_id}`)}
                   title={row.business_name}
                   meta={`${row.customer_name || 'Customer'} · ${row.created_at ? dateTimeWat(row.created_at) : ''}`}
                   value={<Money value={row.total_amount} />}
@@ -251,7 +252,7 @@ export default function TransactionsPage() {
         <Info className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
         <p>
           Totals for the whole range live on the{' '}
-          <Link href="/admin" className="font-medium text-primary hover:underline">
+          <Link href={adminHref("/")} className="font-medium text-primary hover:underline">
             overview
           </Link>
           . This list only includes orders with a paid payment status, so it always agrees with the revenue figures.

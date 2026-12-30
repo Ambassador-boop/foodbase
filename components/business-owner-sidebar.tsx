@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
+import { dashHref } from '@/lib/links';
 
 interface SidebarLink {
   href: string
@@ -16,7 +17,7 @@ export function BusinessOwnerSidebar() {
 
   const links: SidebarLink[] = [
     {
-      href: '/dashboard/menu',
+      href: dashHref('/menu'),
       label: 'Menu',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -25,7 +26,7 @@ export function BusinessOwnerSidebar() {
       ),
     },
     {
-      href: '/dashboard/analytics',
+      href: dashHref('/analytics'),
       label: 'Analytics',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -34,7 +35,7 @@ export function BusinessOwnerSidebar() {
       ),
     },
     {
-      href: '/dashboard/orders',
+      href: dashHref('/orders'),
       label: 'Orders',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -43,7 +44,7 @@ export function BusinessOwnerSidebar() {
       ),
     },
     {
-      href: '/dashboard/profile',
+      href: dashHref('/profile'),
       label: 'Profile',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

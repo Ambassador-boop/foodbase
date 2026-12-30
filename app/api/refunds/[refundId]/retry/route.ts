@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { createAndSendRefund } from '@/lib/refunds';
 import { getActiveBusinessForUser } from '@/lib/active-business';
@@ -20,7 +20,7 @@ const RetryBody = z.object({
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ refundId: string }> }) {
   try {
-    const token = request.cookies.get('auth_token')?.value || request.headers.get('authorization')?.replace('Bearer ', '');
+    const token = tokenFromCookies(request) || request.headers.get('authorization')?.replace('Bearer ', '');
     if (!token) return fail('UNAUTHORIZED', 'Unauthorized', 401);
     const user = await verifyJWT(token);
     if (!user) return fail('UNAUTHORIZED', 'Invalid auth token', 401);

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getTokenFromRequest, verifyToken } from '@/lib/auth'
+import { requirePermission } from '@/lib/session'
 import { query } from '@/lib/db'
 
 /**
@@ -14,21 +14,14 @@ import { query } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
 
-async function requireAdmin(request: NextRequest) {
-  const token = await getTokenFromRequest(request)
-  const user = token ? await verifyToken(token) : null
-  if (!user || user.role !== 'admin') return null
-  return user
-}
-
 function rowsOf<T>(raw: any): T[] {
   return Array.isArray(raw) ? raw : (raw?.rows ?? [])
 }
 
 export async function GET(request: NextRequest) {
   try {
-    const admin = await requireAdmin(request)
-    if (!admin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    const auth = await requirePermission('businesses.view')
+    if (!auth.ok) return auth.response
 
     const limit = Math.min(Math.max(Number(request.nextUrl.searchParams.get('limit') ?? 50), 1), 200)
     const offset = Math.max(Number(request.nextUrl.searchParams.get('offset') ?? 0), 0)

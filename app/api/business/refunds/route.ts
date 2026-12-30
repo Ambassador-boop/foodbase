@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { maskEmail } from '@/lib/mask';
 import { getActiveBusinessForUser } from '@/lib/active-business';
 import { fail } from '@/lib/api';
 
 export async function GET(request: NextRequest) {
   try {
-    const authCookie = request.cookies.get('auth_token')?.value;
+    const authCookie = tokenFromCookies(request);
 
     if (!authCookie) {
       return fail('NO_AUTH_TOKEN', 'No auth token found', 401);

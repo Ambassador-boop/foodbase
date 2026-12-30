@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { usePinAuthorization } from '@/hooks/use-pin-authorization';
+import { dashHref } from '@/lib/links';
 import {
   AlertCircle,
   ArrowLeft,
@@ -475,7 +476,7 @@ const response = await fetch('/api/paystack/validate-account', {
 
           {/* Action row */}
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-            <Link href="/dashboard/profile" className="sm:w-32">
+            <Link href={dashHref("/profile")} className="sm:w-32">
               <Button
                 type="button"
                 variant="outline"
@@ -559,7 +560,7 @@ const response = await fetch('/api/paystack/validate-account', {
 function Header() {
   return (
     <div className="flex items-center gap-2">
-      <Link href="/dashboard/profile">
+      <Link href={dashHref("/profile")}>
         <Button variant="outline" size="sm" className="h-8">
           <ArrowLeft className="mr-1 h-4 w-4" />
           Back

@@ -4,6 +4,7 @@ import * as React from 'react'
 import Link from 'next/link'
 import { Download, Info, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { adminHref } from '@/lib/links';
 import {
   DataTable,
   EmptyState,
@@ -186,7 +187,7 @@ export default function BusinessPerformancePage() {
             }
             renderMobile={(row) => (
               <MobileRow
-                href={`/admin/businesses/${row.id}`}
+                href={adminHref(`/businesses/${row.id}`)}
                 title={row.name}
                 meta={`${count(row.paid_orders)} paid orders · ${row.last_paid_at ? `last ${dateWat(row.last_paid_at)}` : 'never paid'}`}
                 value={<Money value={row.volume} />}
@@ -221,7 +222,7 @@ export default function BusinessPerformancePage() {
         <p>
           Refund rate is processed refunds divided by paid volume for the range, so a business with few orders can show a high
           percentage. Withdrawals are counted on the date they completed, not the date they were requested.{' '}
-          <Link href="/admin/revenue" className="font-medium text-primary hover:underline">
+          <Link href={adminHref("/revenue")} className="font-medium text-primary hover:underline">
             See platform revenue
           </Link>
           .

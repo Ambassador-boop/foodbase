@@ -4,6 +4,7 @@ import * as React from 'react'
 import Link from 'next/link'
 import { Download, Info, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { adminHref } from '@/lib/links';
 import {
   DataTable,
   EmptyState,
@@ -140,7 +141,7 @@ export default function WithdrawalsPage() {
         }
         actions={
           <Button asChild variant="outline" size="sm" className="h-9 gap-1.5">
-            <Link href="/admin/revenue">
+            <Link href={adminHref("/revenue")}>
               <Download className="size-3.5" aria-hidden="true" />
               Revenue
             </Link>
@@ -251,7 +252,7 @@ export default function WithdrawalsPage() {
             <p>
               This page is read-only. Failed timeouts are reversed back to the business balance by the settlement reconciler;
               if one of them stays failed after a deduction, it shows up in{' '}
-              <Link href="/admin/attention" className="font-medium text-primary hover:underline">
+              <Link href={adminHref("/attention")} className="font-medium text-primary hover:underline">
                 alerts
               </Link>
               .

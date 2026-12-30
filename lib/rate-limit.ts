@@ -48,8 +48,13 @@ export const RATE_LIMITS = {
   /** Money out, per signed-in user. */
   refundUser: { name: 'refunds:request:user', max: 10, windowSeconds: 60 * 60 },
   withdrawalUser: { name: 'withdrawals:request:user', max: 10, windowSeconds: 60 * 60 },
-  /** Public restaurant browsing: 60 per minute per IP. */
-  publicSearchIp: { name: 'public:search:ip', max: 60, windowSeconds: 60 },
+  /**
+   * Public restaurant browsing and address search: 120 requests per minute per
+   * IP. Applied to the endpoints anyone can call without signing in, so a single
+   * script cannot use the storefront to enumerate the platform or burn the
+   * Mapbox allowance.
+   */
+  publicSearchIp: { name: 'public:search:ip', max: 120, windowSeconds: 60 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export type RateLimitName = keyof typeof RATE_LIMITS;

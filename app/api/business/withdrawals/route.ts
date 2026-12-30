@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { getActiveBusinessForUser } from '@/lib/active-business';
 import { nanoid } from 'nanoid';
@@ -10,6 +10,8 @@ import { normalizeAmount, requireTicket } from '@/lib/security/pin';
 import { getBankName } from '@/lib/banks';
 import { z } from 'zod';
 import { parseBody, fail } from '@/lib/api';
+import { recordAudit } from '@/lib/audit';
+import { clientIp } from '@/lib/rate-limit';
 import { handleUnexpected } from '@/lib/api/handler';
 import { RATE_LIMITS, enforceRateLimit } from '@/lib/rate-limit';
 import { env } from '@/lib/env';
@@ -35,7 +37,7 @@ const WithdrawalBody = z.object({
 const PAYSTACK_API_KEY = env.PAYSTACK_SECRET_KEY;
 const PAYSTACK_BASE = 'https://api.paystack.co';
 function rowsOf(raw: any): any[] { return Array.isArray(raw) ? raw : raw?.rows ?? []; }
-async function getUserId(req: NextRequest) { const token = req.headers.get('authorization')?.replace('Bearer ', '') || req.cookies.get('auth_token')?.value; if (!token) return null; const p = await verifyJWT(token); return p ? (p as any).userId || (p as any).id : null; }
+async function getUserId(req: NextRequest) { const token = req.headers.get('authorization')?.replace('Bearer ', '') || tokenFromCookies(req); if (!token) return null; const p = await verifyJWT(token); return p ? (p as any).userId || (p as any).id : null; }
 function genReference() { return `wdr_${nanoid(20).toLowerCase()}`; }
 class ProviderRejected extends Error {}
 class ProviderUnreachable extends Error {}
@@ -111,6 +113,16 @@ export async function POST(req: NextRequest) {
     // Credited once from every success path: the fee to admin revenue and the
     // provider's payout fee. Never throws, so a payout is never broken by it.
     if (status === 'success') await settleWithdrawalSuccess(withdrawalId, transfer);
+    await recordAudit({
+      actorUserId: userId,
+      actorRole: 'business_owner',
+      action: 'withdrawal.requested',
+      targetType: 'withdrawal',
+      targetId: withdrawalId,
+      metadata: { amount: reserve.amount ?? undefined, fee: Number(reserve.fee || 0), business_id: business.id },
+      ip: clientIp(req),
+      userAgent: req.headers.get('user-agent'),
+    });
     return NextResponse.json({ success: true, withdrawalId, reference, status, withdrawalFee: Number(reserve.fee || 0), message: 'Withdrawal initiated' }, { status: 201 });
   } catch (error) {
     if (error instanceof ProviderRejected) { await db.query(`UPDATE withdrawals SET status='failed'::withdrawal_status,failure_reason=$1,updated_at=NOW() WHERE id=$2`, [error.message, withdrawalId]); await db.query('SELECT fb_reverse_failed_withdrawal($1) AS result', [withdrawalId]); return fail('PROVIDER_REJECTED', error.message, 502); }

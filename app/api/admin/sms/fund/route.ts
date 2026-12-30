@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db, getOne } from '@/lib/db';
-import { requireAdmin, isAdminAuth } from '@/lib/admin-auth';
+import { requirePermission } from '@/lib/session';
+import { recordAudit } from '@/lib/audit';
+import { clientIp } from '@/lib/rate-limit';
 import { normalizeAmount, requireTicket } from '@/lib/security/pin';
 import { getFundingTarget, SMS_MIN_FUNDING, SMS_PENDING_WINDOW_MINUTES } from '@/lib/kudisms-funding';
 import { createAdminRecipient, initiateAdminTransfer, newAdminTransferIds, ProviderRejected, reconcileAdminTransfers, reverseAdminTransfer, syncAdminTransfer, verifyAdminTransfer } from '@/lib/admin-transfers';
@@ -24,7 +26,7 @@ const SmsFundingBody = z.object({
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAdmin(req); if (!isAdminAuth(auth)) return auth;
+  const auth = await requirePermission('sms.fund'); if (!auth.ok) return auth.response;
   let transferId = '';
   try {
     const parsed = await parseBody(req, SmsFundingBody, 'Check the amount you entered.');
@@ -57,9 +59,9 @@ export async function POST(req: NextRequest) {
 
     const target = await getFundingTarget(); if (!target.configured) return NextResponse.json({ error: target.error || 'SMS funding is not configured' }, { status: 400 });
     const bind = { amount: normalizeAmount(amount) };
-    if (!(await requireTicket({ ticket: body.authorizationTicket, userId: auth.userId, businessId: null, action: 'sms_funding', bind }))) return fail('PIN_REQUIRED', 'PIN authorization required', 403);
+    if (!(await requireTicket({ ticket: body.authorizationTicket, userId: auth.session.userId, businessId: null, action: 'sms_funding', bind }))) return fail('PIN_REQUIRED', 'PIN authorization required', 403);
     const ids = newAdminTransferIds('smsf'); transferId = ids.id;
-    const reservedRaw: any = await db.query('SELECT fb_admin_reserve_transfer($1,$2,$3,$4,$5,$6,$7,$8,$9) AS result', ['sms_funding', amount, ids.id, ids.reference, target.bankCode, env.KUDISMS_FUNDING_ACCOUNT_NUMBER, target.accountName, auth.userId, SMS_MIN_FUNDING]);
+    const reservedRaw: any = await db.query('SELECT fb_admin_reserve_transfer($1,$2,$3,$4,$5,$6,$7,$8,$9) AS result', ['sms_funding', amount, ids.id, ids.reference, target.bankCode, env.KUDISMS_FUNDING_ACCOUNT_NUMBER, target.accountName, auth.session.userId, SMS_MIN_FUNDING]);
     const rawResult = (Array.isArray(reservedRaw) ? reservedRaw[0]?.result : reservedRaw?.rows?.[0]?.result); const reserved = typeof rawResult === 'string' ? JSON.parse(rawResult) : rawResult || {};
     if (reserved.status === 'below_minimum') return fail('BELOW_MINIMUM', `Minimum SMS funding is ₦${SMS_MIN_FUNDING.toLocaleString()}`, 400);
     if (reserved.status === 'insufficient_balance') return fail('INSUFFICIENT_BALANCE', 'Your available platform revenue is not enough', 400);
@@ -68,6 +70,16 @@ export async function POST(req: NextRequest) {
       const recipient = await createAdminRecipient(env.KUDISMS_FUNDING_ACCOUNT_NUMBER!, target.bankCode!, target.accountName!);
       const transfer = await initiateAdminTransfer(recipient.recipient_code, amount, ids.reference, 'KudiSMS wallet funding');
       await syncAdminTransfer(ids.id, transfer);
+      await recordAudit({
+        actorUserId: auth.session.userId,
+        actorRole: auth.session.activeRole,
+        action: 'sms.funded',
+        targetType: 'admin_transfer',
+        targetId: ids.id,
+        metadata: { amount },
+        ip: clientIp(req),
+        userAgent: req.headers.get('user-agent'),
+      });
       return NextResponse.json({ success: true, transferId: ids.id, status: String(transfer.status || 'pending').toLowerCase() }, { status: 201 });
     } catch (error) {
       if (error instanceof ProviderRejected) { await reverseAdminTransfer(ids.id, error.message); return fail('PROVIDER_REJECTED', error.message, 502); }

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { AlertCircle, Check, Loader2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { accountsUrl, dashHref } from '@/lib/links';
 import {
   FormField,
   TextField,
@@ -215,7 +216,7 @@ export function RegistrationForm() {
         return
       }
 
-      router.push(typeof data?.redirectUrl === 'string' ? data.redirectUrl : '/dashboard/onboarding')
+      router.push(typeof data?.redirectUrl === 'string' ? data.redirectUrl : dashHref('/onboarding'))
       router.refresh()
     } catch {
       setFormError('Your connection dropped before we finished. Try again.')
@@ -522,7 +523,7 @@ export function RegistrationForm() {
             </button>
             <p className="text-[12px] text-[var(--dash-ink-3)]">
               Already registered?{' '}
-              <Link href="/login" className="font-medium text-[var(--dash-brown)] underline-offset-4 hover:underline">
+              <Link href={accountsUrl('/sign-in')} className="font-medium text-[var(--dash-brown)] underline-offset-4 hover:underline">
                 Sign in
               </Link>
             </p>

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/brand/logo';
+import { accountsUrl } from '@/lib/links';
 
 export const metadata = {
   title: 'Privacy Policy - FoodBase',
@@ -18,7 +19,7 @@ export default function PrivacyPage() {
             <span className="text-primary">FoodBase</span>
           </Link>
           <div className="flex items-center gap-3">
-            <Link href="/login">
+            <Link href={accountsUrl('/sign-in')}>
               <Button variant="outline" className="h-8 text-xs">
                 Log In
               </Button>

@@ -1,105 +1,66 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
-import { getOne } from '@/lib/db';
-import { verifyPassword, createJWT, setAuthCookie } from '@/lib/auth';
 import { ACTIVE_BUSINESS_COOKIE } from '@/lib/active-business';
 import { env } from '@/lib/env';
 import { parseBody, fail } from '@/lib/api';
 import { handleUnexpected } from '@/lib/api/handler';
-import { RATE_LIMITS, enforceRateLimit } from '@/lib/rate-limit';
+import { clientIp } from '@/lib/rate-limit';
+import { signInWithPassword } from '@/lib/auth/sign-in';
 
-/** The body this route accepts. Anything else is a 422 before a query runs. */
+/**
+ * POST /api/auth/login
+ *
+ * Kept because the Median app calls it, and because every existing bookmark and
+ * script that posts here must keep working. It now does exactly what
+ * /api/auth/sign-in does: a real session row, a session cookie, the same
+ * messages, the same audit rows. The only difference is the response shape,
+ * which is the one this endpoint has always returned.
+ */
+
 const LoginBody = z.object({
   email: z.string().trim().min(1, 'Enter your email address').max(320).email('Enter a valid email address'),
   password: z.string().min(1, 'Enter your password').max(200),
+  next: z.string().max(2000).optional(),
 });
 
 export async function POST(request: NextRequest) {
   try {
     const parsed = await parseBody(request, LoginBody, 'Enter your email address and password.');
     if (!parsed.ok) return parsed.response;
-    const { email, password } = parsed.data;
 
-    // Two windows, as specified: one per connection, one per account. Both are
-    // counted in Postgres so they hold across serverless instances.
-    const limitedByIp = await enforceRateLimit(request, RATE_LIMITS.signInIp);
-    if (limitedByIp) return limitedByIp;
-    const limitedByEmail = await enforceRateLimit(request, RATE_LIMITS.signInEmail, { identifier: email });
-    if (limitedByEmail) return limitedByEmail;
-
-    // Get user from database
-    const user = await getOne('SELECT * FROM users WHERE email = $1', [email]);
-
-    if (!user) {
-      return fail('INVALID_CREDENTIALS', 'Invalid credentials', 401);
-    }
-
-    // Verify password
-    const passwordMatch = await verifyPassword(password, user.password_hash);
-
-    if (!passwordMatch) {
-      return fail('INVALID_CREDENTIALS', 'Invalid credentials', 401);
-    }
-
-    // Check if user is active
-    if (!user.is_active) {
-      return fail('ACCOUNT_INACTIVE', 'Account is inactive', 403);
-    }
-
-    // Get business if business owner
-    let businessId: string | undefined;
-    if (user.role === 'business_owner') {
-      const business = await getOne(
-        'SELECT id FROM businesses WHERE owner_id = $1',
-        [user.id]
-      );
-      businessId = business?.id;
-    }
-
-    // Create JWT token
-    const token = await createJWT({
-      userId: user.id,
-      role: user.role,
-      businessId,
+    const result = await signInWithPassword({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      next: parsed.data.next ?? null,
+      ip: clientIp(request),
+      userAgent: request.headers.get('user-agent'),
     });
 
-    // Set authentication cookie
-    await setAuthCookie(token);
+    if (!result.ok) {
+      const response = fail(result.code, result.message, result.status);
+      if (result.retryAfterSeconds) response.headers.set('Retry-After', String(result.retryAfterSeconds));
+      return response;
+    }
 
-    // Set the active business cookie for business owners
-    if (user.role === 'business_owner' && businessId) {
+    // Business owners keep the active-business cookie they have always had.
+    if (result.user.businessId) {
       const cookieStore = await cookies();
-      cookieStore.set(ACTIVE_BUSINESS_COOKIE, businessId, {
+      cookieStore.set(ACTIVE_BUSINESS_COOKIE, result.user.businessId, {
         httpOnly: true,
         secure: env.isProduction,
         sameSite: 'lax',
         path: '/',
-        maxAge: 60 * 60 * 24 * 365, // 1 year
+        maxAge: 60 * 60 * 24 * 365,
       });
     }
 
-    // Log successful login (identifiers only, never the password)
-    console.log('[v0] User logged in:', {
-      userId: user.id,
-      email: user.email,
-      role: user.role,
-      businessId,
-    });
-
     return NextResponse.json({
       success: true,
-      user: {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-        name: `${user.first_name} ${user.last_name}`,
-        businessId,
-      },
-      redirectUrl:
-        user.role === 'admin'
-          ? '/admin'
-          : `/dashboard`,
+      user: result.user,
+      roles: result.roles,
+      activeRole: result.session.activeRole,
+      redirectUrl: result.redirectUrl,
     });
   } catch (error) {
     return handleUnexpected(error, { where: 'POST /api/auth/login', request });

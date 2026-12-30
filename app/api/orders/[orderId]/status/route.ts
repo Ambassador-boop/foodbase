@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { verifyJWT, getAuthCookie } from '@/lib/auth';
+import { getAuthCookie, tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { env } from '@/lib/env';
 
 export async function PATCH(
@@ -13,7 +13,7 @@ export async function PATCH(
     
     // If no token in header, try to get from cookies (for server-side requests)
     if (!token) {
-      const authCookie = request.cookies.get('auth_token')?.value;
+      const authCookie = tokenFromCookies(request);
       token = authCookie;
     }
     

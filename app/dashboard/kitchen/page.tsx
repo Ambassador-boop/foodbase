@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getActiveBusiness } from '@/lib/active-business';
 import { KitchenBoard } from '@/components/dashboard/kitchen/kitchen-board';
 import './kitchen.css';
+import { accountsUrl } from '@/lib/links';
 
 export const metadata: Metadata = {
   title: 'Kitchen — FoodBase',
@@ -14,7 +15,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function KitchenPage() {
   const business = await getActiveBusiness();
-  if (!business) redirect('/login');
+  if (!business) redirect(accountsUrl('/sign-in'));
 
   return <KitchenBoard businessName={business.name} />;
 }

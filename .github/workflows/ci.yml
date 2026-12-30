@@ -1,6 +1,6 @@
 name: CI
 
-# Type check, lint and test on every pull request, and on the default branch so
+# Type check, lint, test and build on every pull request, and on the default branch so
 # a merge that breaks main is caught immediately.
 on:
   pull_request:
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Typecheck, lint and test
+    name: Typecheck, lint, test and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -49,6 +49,16 @@ jobs:
         run: pnpm test
         env:
           NODE_ENV: test
+
+      # The build is the check the others cannot make: a page that imports a
+      # server-only module into a client component, a route whose types only
+      # fail at compile time, a metadata export in the wrong place. It runs after
+      # the tests so a broken unit test fails first, and it runs with no secrets:
+      # lib/env.ts treats a missing value as "this feature is off".
+      - name: Build
+        run: pnpm build
+        env:
+          NODE_ENV: production
 
       # The design system's own gate: every text-on-background and
       # control-on-background pair in both themes, at 4.5:1 and 3:1. A token

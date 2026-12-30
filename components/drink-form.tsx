@@ -10,6 +10,7 @@ import { AlertCircle, Upload, X } from 'lucide-react';
 import Image from 'next/image';
 import { publicEnv } from '@/lib/env-public';
 import { apiErrorMessage } from '@/lib/api/errors';
+import { dashHref } from '@/lib/links';
 
 interface Drink {
   id?: string;
@@ -165,7 +166,7 @@ export default function DrinkForm({ drink, isEditing = false }: DrinkFormProps) 
         return;
       }
 
-      router.push('/dashboard/drinks');
+      router.push(dashHref('/drinks'));
     } catch (err) {
       setError('An error occurred. Please try again.');
       console.error(err);

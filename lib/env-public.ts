@@ -15,6 +15,12 @@ export const publicEnv = {
   NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
   NEXT_PUBLIC_ONESIGNAL_APP_ID: process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID,
   NEXT_PUBLIC_MAPBOX_TOKEN: process.env.NEXT_PUBLIC_MAPBOX_TOKEN,
+  /**
+   * The apex domain the five hosts hang off: `foodbase.ng` in production,
+   * `localhost:3000` in development. Read by lib/hosts.ts, which is imported by
+   * the proxy (edge) and by client components, so it must stay public.
+   */
+  NEXT_PUBLIC_ROOT_DOMAIN: process.env.NEXT_PUBLIC_ROOT_DOMAIN,
 } as const;
 
 export type PublicEnv = typeof publicEnv;

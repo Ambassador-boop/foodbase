@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { usePinAuthorization } from '@/hooks/use-pin-authorization';
+import { dashHref } from '@/lib/links';
 import {
   AlertCircle,
   ArrowLeft,
@@ -139,7 +140,7 @@ export default function RefundRequestPage() {
       if (!res.ok && !j.refundId) {
         throw new Error(apiErrorMessage(j, 'Refund failed'));
       }
-      router.push(`/dashboard/finance/refunds/${j.refundId}`);
+      router.push(dashHref(`/finance/refunds/${j.refundId}`));
     } catch (err: any) {
       if (err?.message === 'cancelled') { setSubmitting(false); return; }
       setError(err?.message || 'Refund failed');
@@ -191,7 +192,7 @@ export default function RefundRequestPage() {
             possible.
           </p>
           <Link
-            href={`/dashboard/finance/transaction/${orderId}`}
+            href={dashHref(`/finance/transaction/${orderId}`)}
             className="mt-4 inline-flex w-full items-center justify-center rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium hover:bg-muted/40"
           >
             Back to transaction
@@ -338,7 +339,7 @@ export default function RefundRequestPage() {
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link
-            href={`/dashboard/finance/transaction/${orderId}`}
+            href={dashHref(`/finance/transaction/${orderId}`)}
             className="sm:w-32"
           >
             <Button variant="outline" className="h-12 w-full text-sm font-medium">
@@ -371,7 +372,7 @@ export default function RefundRequestPage() {
 function Header({ orderId }: { orderId: string }) {
   return (
     <div className="flex items-center gap-2">
-      <Link href={`/dashboard/finance/transaction/${orderId}`}>
+      <Link href={dashHref(`/finance/transaction/${orderId}`)}>
         <Button variant="outline" size="sm" className="h-8">
           <ArrowLeft className="mr-1 h-4 w-4" />
           Back

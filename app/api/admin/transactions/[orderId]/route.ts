@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getTokenFromRequest, verifyToken } from '@/lib/auth';
+import { requirePermission } from '@/lib/session';
 import { db } from '@/lib/db';
 import { isPaidPaymentStatus } from '@/lib/admin-analytics';
 import { env } from '@/lib/env';
@@ -9,10 +9,8 @@ const PAYSTACK_SECRET_KEY = env.PAYSTACK_SECRET_KEY;
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ orderId: string }> }) {
   try {
-    const token = await getTokenFromRequest(request);
-    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    const user = await verifyToken(token);
-    if (!user || user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    const auth = await requirePermission('transactions.view')
+    if (!auth.ok) return auth.response
     const { orderId } = await params;
     const orderRaw = await db.query(`SELECT o.*,b.name AS business_name FROM orders o LEFT JOIN businesses b ON b.id=o.business_id WHERE o.id=$1`, [orderId]);
     const order = rowsOf(orderRaw)[0];

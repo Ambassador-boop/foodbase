@@ -7,6 +7,7 @@ import { getActiveBusiness } from '@/lib/active-business'
 import { buildOnboarding } from '@/lib/onboarding'
 import { PageContainer, PageHeader, SectionCard, SplitLayout, KeyValueList, InsetPanel } from '@/components/dashboard'
 import { OnboardingChecklist } from '@/components/dashboard/onboarding-checklist'
+import { accountsUrl } from '@/lib/links';
 
 export const metadata: Metadata = {
   title: 'Setup checklist — FoodBase',
@@ -17,7 +18,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function OnboardingPage() {
   const user = await getCurrentUser()
-  if (!user) redirect('/login')
+  if (!user) redirect(accountsUrl('/sign-in'))
 
   const business = await getActiveBusiness()
   if (!business) {
@@ -31,7 +32,7 @@ export default async function OnboardingPage() {
           />
           <div className="mt-5">
             <Link
-              href="/register/restaurant"
+              href={accountsUrl('/sign-up/restaurant')}
               className="dash-tap inline-flex h-10 items-center rounded-[8px] bg-[var(--dash-brown)] px-4 text-[12.5px] font-semibold text-white hover:bg-[var(--dash-brown-deep)]"
             >
               Register a restaurant

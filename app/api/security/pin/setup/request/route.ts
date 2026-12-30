@@ -1,14 +1,14 @@
 import crypto from 'node:crypto';
 import { nanoid } from 'nanoid';
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { hashPin } from '@/lib/pin-utils';
 import { sendPINSetupEmail } from '@/lib/email';
 import { fail } from '@/lib/api';
 import { handleUnexpected } from '@/lib/api/handler';
 function rowsOf(raw: any): any[] { return Array.isArray(raw) ? raw : raw?.rows ?? []; }
-async function uid(req: NextRequest) { const t = req.headers.get('authorization')?.replace('Bearer ', '') || req.cookies.get('auth_token')?.value; const p = t ? await verifyJWT(t) : null; return p ? (p as any).userId || (p as any).id : null; }
+async function uid(req: NextRequest) { const t = req.headers.get('authorization')?.replace('Bearer ', '') || tokenFromCookies(req); const p = t ? await verifyJWT(t) : null; return p ? (p as any).userId || (p as any).id : null; }
 export async function POST(req: NextRequest) {
   try {
     const userId = await uid(req); if (!userId) return fail('UNAUTHORIZED', 'Unauthorized', 401);

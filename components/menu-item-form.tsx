@@ -10,6 +10,7 @@ import { AlertCircle, Upload, X } from 'lucide-react';
 import Image from 'next/image';
 import { publicEnv } from '@/lib/env-public';
 import { apiErrorMessage } from '@/lib/api/errors';
+import { dashHref } from '@/lib/links';
 
 interface Category {
   id: string;
@@ -221,7 +222,7 @@ export default function MenuItemForm({ menuItem, isEditing = false }: MenuItemFo
         return;
       }
 
-      router.push('/dashboard/menu');
+      router.push(dashHref('/menu'));
     } catch (err) {
       setError('An error occurred. Please try again.');
       console.error(err);

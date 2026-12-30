@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { db } from '@/lib/db'
-import { verifyJWT } from '@/lib/auth'
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { maskEmail } from '@/lib/mask'
 
 const rowsOf = (raw: unknown): any[] =>
@@ -53,7 +53,7 @@ export async function GET(
   try {
     const token =
       request.headers.get('authorization')?.replace('Bearer ', '') ||
-      request.cookies.get('auth_token')?.value
+      tokenFromCookies(request)
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const payload = await verifyJWT(token)

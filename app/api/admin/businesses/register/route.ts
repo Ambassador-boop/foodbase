@@ -1,22 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getTokenFromRequest, verifyToken } from '@/lib/auth';
+import { requirePermission } from '@/lib/session';
 import { sql } from '@/lib/db';
 import { nanoid } from 'nanoid';
+import { isReservedSlug, RESERVED_SLUG_MESSAGE } from '@/lib/reserved-slugs';
 
 export async function POST(request: NextRequest) {
   try {
-    const token = await getTokenFromRequest(request);
-
-    if (!token) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const verified = await verifyToken(token);
-    const role = verified?.role as string;
-
-    if (role !== 'admin') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+    const auth = await requirePermission('businesses.manage')
+    if (!auth.ok) return auth.response
 
     const {
       owner_id,
@@ -38,6 +29,11 @@ export async function POST(request: NextRequest) {
         { error: 'Missing required fields' },
         { status: 400 }
       );
+    }
+
+    // A storefront slug shares the namespace with every page the product serves.
+    if (slug && isReservedSlug(slug)) {
+      return NextResponse.json({ error: RESERVED_SLUG_MESSAGE }, { status: 409 });
     }
 
     const businessId = `bus_${nanoid(14)}`;

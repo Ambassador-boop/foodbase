@@ -12,6 +12,7 @@ import { useAdminData } from '@/components/admin/use-admin-data'
 import { SmsLowBalanceBanner } from '@/components/admin/sms-funding'
 import { count, dateTimeWat, money, percent, timeWat } from '@/components/admin/format'
 import type { OverviewResponse } from '@/components/admin/types'
+import { adminHref } from '@/lib/links';
 
 function changePct(current: number, previous: number | null | undefined): number | null {
   if (previous === null || previous === undefined) return null
@@ -75,7 +76,7 @@ export default function AdminOverviewPage() {
               </PopoverContent>
             </Popover>
             <Button asChild size="sm" className="h-9 gap-1.5">
-              <Link href="/admin/attention">
+              <Link href={adminHref("/attention")}>
                 <Bell className="size-3.5" aria-hidden="true" />
                 Alerts
                 {overview && overview.attention > 0 ? (
@@ -232,7 +233,7 @@ export default function AdminOverviewPage() {
               title="Top businesses"
               description="By paid volume in this range."
               action={
-                <Link href="/admin/businesses/performance" className="text-[12px] font-medium text-primary hover:underline">
+                <Link href={adminHref("/businesses/performance")} className="text-[12px] font-medium text-primary hover:underline">
                   All businesses
                 </Link>
               }
@@ -319,7 +320,7 @@ export default function AdminOverviewPage() {
                 <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
                   {overview.solvency.deficits.map((deficit) => (
                     <li key={deficit.id}>
-                      <Link href={`/admin/businesses/${deficit.id}`} className="underline-offset-2 hover:text-foreground hover:underline">
+                      <Link href={adminHref(`/businesses/${deficit.id}`)} className="underline-offset-2 hover:text-foreground hover:underline">
                         {deficit.name}
                       </Link>{' '}
                       <span className="num text-[var(--danger)]">{money(deficit.balance)}</span>
@@ -335,7 +336,7 @@ export default function AdminOverviewPage() {
               title="Needs attention"
               description="Items that need a person to look at them."
               action={
-                <Link href="/admin/attention" className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline">
+                <Link href={adminHref("/attention")} className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline">
                   Open queue
                   <ArrowRight className="size-3" aria-hidden="true" />
                 </Link>
@@ -471,7 +472,7 @@ export default function AdminOverviewPage() {
                 <KeyValue label="In deficit" value={count(overview.solvency.deficitCount)} hint="Negative balance" tone={overview.solvency.deficitCount > 0 ? 'danger' : 'default'} border={false} />
               </div>
               <Button asChild variant="outline" size="sm" className="mt-3 h-8 w-full gap-1.5">
-                <Link href="/admin/businesses/performance">
+                <Link href={adminHref("/businesses/performance")}>
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   Business performance
                 </Link>

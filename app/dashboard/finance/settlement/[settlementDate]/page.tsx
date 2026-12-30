@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation'
 import { ArrowLeft, Landmark, Receipt } from 'lucide-react'
 
 import { Card } from '@/components/ui/card'
+import { dashHref } from '@/lib/links';
 import {
   RefundedAfterSettlement,
   ScheduleNote,
@@ -89,7 +90,7 @@ export default function SettlementPage() {
     <main className="mx-auto w-full max-w-4xl space-y-4 md:space-y-5">
       <div className="flex flex-col gap-2">
         <Link
-          href="/dashboard/finance"
+          href={dashHref("/finance")}
           className="inline-flex w-fit items-center gap-1.5 rounded-lg text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />

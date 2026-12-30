@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { AlertCircle, Save, Eye } from 'lucide-react';
+import { dashHref } from '@/lib/links';
 
 interface ColorConfig {
   backgroundColor?: string;
@@ -174,7 +175,7 @@ export default function CustomizeMenuPage() {
   };
 
   const handlePreview = () => {
-    router.push(`/dashboard/menu/customize/preview?businessId=${businessId}&pageType=${selectedPageType}`);
+    router.push(dashHref(`/menu/customize/preview?businessId=${businessId}&pageType=${selectedPageType}`));
   };
 
   if (!businessId) {

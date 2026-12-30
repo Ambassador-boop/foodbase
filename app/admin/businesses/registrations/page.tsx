@@ -3,6 +3,7 @@
 import * as React from 'react'
 import Link from 'next/link'
 import { ExternalLink, RefreshCw, Store } from 'lucide-react'
+import { adminHref } from '@/lib/links';
 import {
   DashSurface,
   DataTable,
@@ -200,7 +201,7 @@ export default function NewRegistrationsPage() {
       render: (row) => (
         <div className="flex items-center justify-end gap-1.5">
           <Link
-            href={`/admin/businesses/${row.id}`}
+            href={adminHref(`/businesses/${row.id}`)}
             className="dash-tap inline-flex h-8 items-center gap-1 rounded-[6px] border border-[var(--dash-line-strong)] px-2 text-[11.5px] font-medium text-[var(--dash-ink-1)] hover:bg-[var(--dash-sand)]"
             aria-label={`Open ${row.name ?? 'restaurant'}`}
           >
@@ -343,7 +344,7 @@ export default function NewRegistrationsPage() {
                   </dl>
                   <div className="mt-2.5 flex items-center gap-2">
                     <Link
-                      href={`/admin/businesses/${row.id}`}
+                      href={adminHref(`/businesses/${row.id}`)}
                       className="dash-tap inline-flex h-8 items-center rounded-[6px] border border-[var(--dash-line-strong)] px-2.5 text-[11.5px] font-medium text-[var(--dash-ink-1)]"
                     >
                       Open business

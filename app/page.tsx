@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Check, Menu, Package, Zap, TrendingUp, Lock, Smartphone, BarChart3 } from 'lucide-react';
 import { Logo } from '@/components/brand/logo';
+import { accountsUrl } from '@/lib/links';
 
 export default function HomePage() {
   const currentYear = new Date().getFullYear();
@@ -18,13 +19,13 @@ export default function HomePage() {
           </Link>
           <div className="flex items-center gap-3">
             <Link
-              href="/register/restaurant"
+              href={accountsUrl('/sign-up/restaurant')}
               className="inline-flex min-h-[44px] items-center rounded-md px-2 text-xs font-medium text-foreground underline-offset-4 hover:text-primary hover:underline sm:min-h-[36px]"
             >
               <span className="sm:hidden">Register</span>
               <span className="hidden sm:inline">Register your restaurant</span>
             </Link>
-            <Link href="/login">
+            <Link href={accountsUrl('/sign-in')}>
               <Button variant="outline" className="h-8 text-xs">
                 Log In
               </Button>
@@ -45,7 +46,7 @@ export default function HomePage() {
                 FoodBase is the all-in-one platform for modern restaurants. Accept orders, manage your menu, process payments, and grow your business—all from one intuitive dashboard.
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
-                <Link href="/login">
+                <Link href={accountsUrl('/sign-in')}>
                   <Button className="w-full sm:w-auto h-9 bg-primary text-white hover:bg-primary-dark text-sm font-medium">
                     Get Started
                   </Button>
@@ -239,7 +240,7 @@ export default function HomePage() {
             Join restaurants across Nigeria that are serving customers better with FoodBase. Start accepting orders and payments today.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/login">
+            <Link href={accountsUrl('/sign-in')}>
               <Button className="bg-white text-primary hover:bg-white/90 h-9 font-medium">
                 Get Started Now
               </Button>

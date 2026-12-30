@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { dashHref } from '@/lib/links';
 import {
   Clock,
   ChevronRight,
@@ -122,7 +123,7 @@ export default function RecentOrders() {
           </div>
         </div>
         <Link
-          href="/dashboard/orders"
+          href={dashHref("/orders")}
           className="text-xs font-medium text-primary inline-flex items-center gap-1 hover:underline"
         >
           View all <ChevronRight className="w-3 h-3" />
@@ -143,7 +144,7 @@ export default function RecentOrders() {
             return (
               <li key={order.id}>
                 <Link
-                  href={`/dashboard/orders/${order.id}`}
+                  href={dashHref(`/orders/${order.id}`)}
                   className="group flex items-center gap-3 p-3 rounded-xl border border-border bg-background hover:bg-muted/40 hover:border-primary/30 transition-colors"
                 >
                   <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">

@@ -6,6 +6,7 @@ import { formatWat } from '@/lib/wat';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { usePinAuthorization } from '@/hooks/use-pin-authorization';
+import { dashHref } from '@/lib/links';
 import {
   AlertCircle,
   ArrowLeft,
@@ -148,7 +149,7 @@ export default function WithdrawPage() {
       const data = await res.json();
       if (res.status === 403 && data.code === 'PIN_REQUIRED') throw new Error('PIN authorization required');
       if (!res.ok) throw new Error(apiErrorMessage(data, 'Withdrawal failed'));
-      router.push(`/dashboard/finance/withdrawal/${data.withdrawalId}`);
+      router.push(dashHref(`/finance/withdrawal/${data.withdrawalId}`));
     } catch (err: any) {
       console.error('[v0] withdraw submit error:', err);
       setError(err?.message || 'Failed to create withdrawal');
@@ -187,7 +188,7 @@ export default function WithdrawPage() {
             Add your business bank account so we know where to send your money.
           </p>
           <Link
-            href="/dashboard/profile/bank-details"
+            href={dashHref("/profile/bank-details")}
             className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             Add bank details
@@ -248,7 +249,7 @@ export default function WithdrawPage() {
               <Building2 className="h-4 w-4 text-muted-foreground" />
               Withdrawing to
             </h2>
-            <Link href="/dashboard/profile/bank-details">
+            <Link href={dashHref("/profile/bank-details")}>
               <Button variant="outline" size="sm" className="h-7 text-xs">
                 Change
               </Button>
@@ -406,7 +407,7 @@ export default function WithdrawPage() {
 
         {/* Actions */}
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Link href="/dashboard/finance" className="sm:w-32">
+          <Link href={dashHref("/finance")} className="sm:w-32">
             <Button variant="outline" className="h-12 w-full text-sm font-medium">
               Cancel
             </Button>
@@ -443,7 +444,7 @@ export default function WithdrawPage() {
 function Header() {
   return (
     <div className="flex items-center gap-2">
-      <Link href="/dashboard/finance">
+      <Link href={dashHref("/finance")}>
         <Button variant="outline" size="sm" className="h-8">
           <ArrowLeft className="mr-1 h-4 w-4" />
           Back

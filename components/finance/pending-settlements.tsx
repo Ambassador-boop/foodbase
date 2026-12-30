@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import { Card } from '@/components/ui/card'
 import { NGN } from '@/components/finance/money'
+import { dashHref } from '@/lib/links';
 import {
   RefundBadge,
   RefundedAmount,
@@ -108,7 +109,7 @@ function PendingOrderRow({ order }: { order: PendingOrder }) {
 
   return (
     <Link
-      href={`/dashboard/finance/transaction/${order.order_id}`}
+      href={dashHref(`/finance/transaction/${order.order_id}`)}
       className="block rounded-lg px-2 py-2 transition-colors hover:bg-white/70 focus-visible:bg-white/70 focus-visible:outline-none"
     >
       {/* Mobile: three key figures stay visible. */}

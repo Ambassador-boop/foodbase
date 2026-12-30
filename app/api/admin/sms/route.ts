@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getOne, query } from '@/lib/db';
-import { requireAdmin, isAdminAuth } from '@/lib/admin-auth';
+import { requirePermission } from '@/lib/session';
 import { getLiveBalance } from '@/lib/kudisms';
 import { getFundingSetupCheck, getFundingTarget, SMS_LOW_BALANCE_THRESHOLD, SMS_MIN_FUNDING, SMS_PENDING_WINDOW_MINUTES } from '@/lib/kudisms-funding';
 import { reconcileAdminTransfers, rowsOf } from '@/lib/admin-transfers';
@@ -68,7 +68,7 @@ async function recentFundings(limit = 5): Promise<TransferRow[]> {
 
 export async function GET(req: NextRequest) {
   try {
-    const auth = await requireAdmin(req); if (!isAdminAuth(auth)) return auth;
+    const auth = await requirePermission('sms.view'); if (!auth.ok) return auth.response;
 
     // Try to settle anything already in flight before reporting state, so a
     // transfer that finished at the provider is not shown as pending.

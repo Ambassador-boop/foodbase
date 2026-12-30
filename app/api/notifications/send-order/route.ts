@@ -3,6 +3,7 @@ import { db, rowsOf } from '@/lib/db';
 import { getOne } from '@/lib/db';
 import { generateAlphanumericId } from '@/lib/utils';
 import { env } from '@/lib/env';
+import { dashUrl } from '@/lib/links';
 
 const ONESIGNAL_API_URL = 'https://onesignal.com/api/v1/notifications';
 const ONESIGNAL_APP_ID = env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
@@ -144,7 +145,7 @@ export async function POST(request: NextRequest) {
     const notificationData = {
       orderId,
       type: 'new_order',
-      targetUrl: `/dashboard/orders/${orderId}`,
+      targetUrl: dashUrl(`/orders/${orderId}`),
       customerName: order.customer_name,
       paymentStatus: order.payment_status,
       totalAmount: order.total_amount.toString(),

@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { ArrowLeft, AlertCircle, ChevronDown, Loader } from 'lucide-react';
 import Link from 'next/link';
 import { apiErrorMessage } from '@/lib/api/errors';
+import { adminHref } from '@/lib/links';
 
 interface Bank {
   id: number;
@@ -150,7 +151,7 @@ method: 'POST',
       }
 
       setExistingDetails(data);
-      router.push('/admin/revenue/withdraw');
+      router.push(adminHref('/revenue/withdraw'));
     } catch (err) {
       console.error('[v0] Error saving bank details:', err);
       setError('Failed to save bank details');
@@ -173,7 +174,7 @@ method: 'POST',
     <div className="space-y-6 max-w-2xl">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <Link href="/admin/settings">
+        <Link href={adminHref("/settings")}>
           <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
             <ArrowLeft className="w-4 h-4" />
           </Button>

@@ -4,6 +4,7 @@ import * as React from 'react'
 import Link from 'next/link'
 import { AlertTriangle, ArrowRight, ArrowUpRight, Download, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { adminHref } from '@/lib/links';
 import {
   DataTable,
   Delta,
@@ -112,13 +113,13 @@ export default function RevenuePage() {
               </a>
             </Button>
             <Button asChild variant="outline" size="sm" className="h-9 gap-1.5">
-              <Link href="/admin/revenue/transactions">
+              <Link href={adminHref("/revenue/transactions")}>
                 Fee transactions
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
             </Button>
             <Button asChild size="sm" className="h-9">
-              <Link href="/admin/revenue/withdraw">Withdraw revenue</Link>
+              <Link href={adminHref("/revenue/withdraw")}>Withdraw revenue</Link>
             </Button>
           </>
         }
@@ -344,7 +345,7 @@ export default function RevenuePage() {
                 <KeyValue label="Paid out" value={<Money value={data.withdrawals.successAmount} />} hint={`${count(data.withdrawals.successCount)} payouts`} border={false} />
               </div>
               <Button asChild variant="outline" size="sm" className="mt-3 h-8 w-full gap-1.5">
-                <Link href="/admin/withdrawals">
+                <Link href={adminHref("/withdrawals")}>
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   View withdrawals
                 </Link>
@@ -356,7 +357,7 @@ export default function RevenuePage() {
             title="Recent fee transactions"
             description="The latest service fees booked on paid orders."
             action={
-              <Link href="/admin/revenue/transactions" className="text-[12px] font-medium text-primary hover:underline">
+              <Link href={adminHref("/revenue/transactions")} className="text-[12px] font-medium text-primary hover:underline">
                 See all
               </Link>
             }
@@ -369,7 +370,7 @@ export default function RevenuePage() {
                 columns={feeColumns}
                 caption="Recent service fee transactions"
                 getRowKey={(row) => row.id}
-                getRowHref={(row) => `/admin/revenue/${row.id}`}
+                getRowHref={(row) => adminHref(`/revenue/${row.id}`)}
                 pageSize={8}
                 empty={
                   <EmptyState
@@ -379,7 +380,7 @@ export default function RevenuePage() {
                 }
                 renderMobile={(row) => (
                   <MobileRow
-                    href={`/admin/revenue/${row.id}`}
+                    href={adminHref(`/revenue/${row.id}`)}
                     title={row.business_name}
                     meta={`Order ${String(row.order_id).slice(0, 12)} · ${dateWat(row.created_at)}`}
                     value={<Money value={row.service_fee_amount} />}

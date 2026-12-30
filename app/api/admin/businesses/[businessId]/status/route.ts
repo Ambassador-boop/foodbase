@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getTokenFromRequest, verifyToken } from '@/lib/auth'
+import { requirePermission } from '@/lib/session'
 import { query } from '@/lib/db'
 
 /**
@@ -17,11 +17,8 @@ export const dynamic = 'force-dynamic'
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ businessId: string }> }) {
   try {
-    const token = await getTokenFromRequest(request)
-    const admin = token ? await verifyToken(token) : null
-    if (!admin || admin.role !== 'admin') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-    }
+    const auth = await requirePermission('businesses.manage')
+    if (!auth.ok) return auth.response
 
     const { businessId } = await params
     const body = await request.json().catch(() => ({}))

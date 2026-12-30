@@ -7,6 +7,7 @@ import { ProgressLine } from '@/components/dashboard/stepper'
 import { ChecklistItem } from '@/components/dashboard/checklist-item'
 import { toast } from '@/components/dashboard/toast'
 import type { OnboardingStep, OnboardingSummary } from '@/lib/onboarding'
+import { dashHref } from '@/lib/links';
 
 /**
  * The checklist itself. Owns the skip interaction and keeps the server copy in
@@ -129,7 +130,7 @@ export function OnboardingChecklist({
 
       <div className="flex flex-wrap items-center gap-3">
         <Link
-          href="/dashboard"
+          href={dashHref("/")}
           className="dash-tap inline-flex h-10 items-center rounded-[8px] border border-[var(--dash-line-strong)] bg-[var(--dash-surface)] px-3.5 text-[12.5px] font-medium text-[var(--dash-ink-1)] hover:bg-[var(--dash-sand)]"
         >
           Back to dashboard

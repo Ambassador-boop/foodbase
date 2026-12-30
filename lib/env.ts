@@ -48,6 +48,22 @@ const serverSchema = z.object({
   // Auth. Required except in tests; see the note at the top of the file.
   JWT_SECRET: relaxed ? optional.default('') : required,
 
+  /**
+   * Sessions. The cookie's Domain, so accounts.foodbase.ng can set a cookie the
+   * dash and admin hosts read: `.foodbase.ng` in production, unset in
+   * development so it works on localhost.
+   */
+  COOKIE_DOMAIN: optional,
+  /**
+   * The last date an old `auth_token` cookie is accepted, e.g. `2027-01-29`.
+   * Unset means closed: legacy tokens are refused from the first request.
+   */
+  LEGACY_TOKEN_UNTIL: optional,
+
+  // Google sign-in (authorization code flow with PKCE, implemented with fetch).
+  GOOGLE_CLIENT_ID: optional,
+  GOOGLE_CLIENT_SECRET: optional,
+
   // Payments. Required in production: the platform handles live money, and a
   // missing key would silently disable payment, refund and payout calls.
   PAYSTACK_SECRET_KEY: isProduction && !isBuild ? required : optional,

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { parseQuery, fail } from '@/lib/api';
 import { handleUnexpected } from '@/lib/api/handler';
@@ -11,7 +11,7 @@ const EligibilityQuery = z.object({
 
 export async function GET(request: NextRequest) {
   try {
-    const token = request.headers.get('authorization')?.replace('Bearer ', '') || request.cookies.get('auth_token')?.value;
+    const token = request.headers.get('authorization')?.replace('Bearer ', '') || tokenFromCookies(request);
     if (!token) return fail('UNAUTHORIZED', 'Unauthorized', 401);
     const user = await verifyJWT(token);
     if (!user) return fail('UNAUTHORIZED', 'Invalid auth token', 401);

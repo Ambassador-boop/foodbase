@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { ArrowLeft, AlertCircle, Loader } from 'lucide-react';
 import { usePinAuthorization } from '@/hooks/use-pin-authorization';
 import { apiErrorMessage } from '@/lib/api/errors';
+import { adminHref } from '@/lib/links';
 
 interface BankDetails {
   id: string;
@@ -142,7 +143,7 @@ export default function AdminWithdrawalPage() {
   <div className="space-y-6 max-w-2xl">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <Link href="/admin/revenue">
+        <Link href={adminHref("/revenue")}>
           <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
             <ArrowLeft className="w-4 h-4" />
           </Button>
@@ -168,7 +169,7 @@ export default function AdminWithdrawalPage() {
           <p className="text-xs text-yellow-800 mb-4">
             You need to add your bank account details before you can withdraw revenue.
           </p>
-          <Link href="/admin/settings/bank-details">
+          <Link href={adminHref("/settings/bank-details")}>
             <Button size="sm" className="h-8 text-xs bg-primary text-white hover:bg-primary-dark">
               Add Bank Account
             </Button>
@@ -217,7 +218,7 @@ export default function AdminWithdrawalPage() {
               </div>
             </div>
 
-            <Link href="/admin/settings/bank-details">
+            <Link href={adminHref("/settings/bank-details")}>
               <Button variant="outline" size="sm" className="w-full h-8 text-xs mt-4">
                 Update Bank Details
               </Button>

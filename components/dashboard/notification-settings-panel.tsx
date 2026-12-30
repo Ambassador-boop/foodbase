@@ -7,6 +7,7 @@ import { SectionCard, Toggle, toast } from '@/components/dashboard';
 import { loadKitchenSettings, saveKitchenSettings, type KitchenDeviceSettings } from '@/lib/kitchen/device-settings';
 import { playKitchenAlert, primeKitchenAudio } from '@/lib/kitchen/sound';
 import { isMedianEnvironment, requestPushPermission, initializeOneSignalFlow } from '@/lib/median-bridge';
+import { dashHref } from '@/lib/links';
 
 /**
  * Notification settings (Batch 3C, item b5).
@@ -405,7 +406,7 @@ export function NotificationSettingsPanel() {
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Link
-              href="/dashboard/kitchen"
+              href={dashHref("/kitchen")}
               className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--dash-line-strong)] px-3 text-[12.5px] font-medium text-[var(--dash-ink-2)] hover:bg-[var(--dash-surface-inset)]"
             >
               <Volume2 className="size-4" aria-hidden="true" />

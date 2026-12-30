@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getOne } from '@/lib/db';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { verifyPayment } from '@/lib/paystack';
 import { settlePaystackPayment } from '@/lib/payments/settle';
 
@@ -9,7 +9,7 @@ export async function POST(
   { params }: { params: Promise<{ orderId: string }> },
 ) {
   try {
-    const token = request.headers.get('authorization')?.replace('Bearer ', '') || request.cookies.get('auth_token')?.value;
+    const token = request.headers.get('authorization')?.replace('Bearer ', '') || tokenFromCookies(request);
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const payload = await verifyJWT(token);
     if (!payload) return NextResponse.json({ error: 'Invalid token' }, { status: 401 });

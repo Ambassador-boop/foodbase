@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { formatWat } from '@/lib/wat';
+import { dashHref } from '@/lib/links';
 import {
   AlertCircle,
   ArrowLeft,
@@ -244,7 +245,7 @@ export default function OrderDetailsPage() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <Link href="/dashboard/orders">
+        <Link href={dashHref("/orders")}>
           <Button variant="outline" size="sm" className="h-8">
             <ArrowLeft className="mr-1 h-4 w-4" />
             Back to orders
@@ -263,7 +264,7 @@ export default function OrderDetailsPage() {
   if (error || !orderData) {
     return (
       <div className="space-y-6">
-        <Link href="/dashboard/orders">
+        <Link href={dashHref("/orders")}>
           <Button variant="outline" size="sm" className="h-8">
             <ArrowLeft className="mr-1 h-4 w-4" />
             Back to orders
@@ -294,7 +295,7 @@ export default function OrderDetailsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Link href="/dashboard/orders">
+          <Link href={dashHref("/orders")}>
             <Button variant="outline" size="sm" className="h-8">
               <ArrowLeft className="mr-1 h-4 w-4" />
               Back
@@ -329,7 +330,7 @@ export default function OrderDetailsPage() {
             )}
           </button>
           {canViewTransaction && (
-            <Link href={`/dashboard/finance/transaction/${orderData.order.id}`}>
+            <Link href={dashHref(`/finance/transaction/${orderData.order.id}`)}>
               <Button className="h-9 gap-2 text-sm font-semibold">
                 <Receipt className="h-4 w-4" />
                 {isPaid ? 'View transaction' : 'Recheck transaction'}
@@ -636,7 +637,7 @@ export default function OrderDetailsPage() {
 
             {canViewTransaction && (
               <Link
-                href={`/dashboard/finance/transaction/${orderData.order.id}`}
+                href={dashHref(`/finance/transaction/${orderData.order.id}`)}
                 className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-primary/30 bg-primary/5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
               >
                 <Receipt className="h-4 w-4" />

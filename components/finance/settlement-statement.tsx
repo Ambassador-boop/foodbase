@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { dashHref } from '@/lib/links';
 import {
   AlertTriangle,
   ArrowDownToLine,
@@ -203,7 +204,7 @@ export function StatementTable({ rows }: { rows: StatementRow[] }) {
               >
                 <td className="px-4 py-3">
                   <Link
-                    href={`/dashboard/finance/transaction/${row.order_id}`}
+                    href={dashHref(`/finance/transaction/${row.order_id}`)}
                     className="font-medium underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
                   >
                     {orderRef(row.order_id)}
@@ -282,7 +283,7 @@ export function RefundedAfterSettlement({
           return (
             <Link
               key={`${row.order_id}-after`}
-              href={`/dashboard/finance/transaction/${row.order_id}`}
+              href={dashHref(`/finance/transaction/${row.order_id}`)}
               className="flex items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
             >
               <div className="min-w-0 flex-1">
@@ -333,7 +334,7 @@ export function StatementEmpty() {
         settlement from your finance feed.
       </p>
       <Link
-        href="/dashboard/finance"
+        href={dashHref("/finance")}
         className="mt-2 text-xs font-medium text-primary underline-offset-4 hover:underline"
       >
         Back to finance
@@ -370,7 +371,7 @@ export function StatementError({
           Retry
         </button>
         <Link
-          href="/dashboard/finance"
+          href={dashHref("/finance")}
           className="inline-flex h-9 items-center rounded-xl border border-border px-3 text-sm hover:bg-muted/50"
         >
           Back to finance

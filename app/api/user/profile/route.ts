@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { verifyJWT } from '@/lib/auth'
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { requireTicket } from '@/lib/security/pin'
 
-function tokenOf(request: NextRequest) { return request.headers.get('authorization')?.replace('Bearer ', '') || request.cookies.get('auth_token')?.value }
+function tokenOf(request: NextRequest) { return request.headers.get('authorization')?.replace('Bearer ', '') || tokenFromCookies(request) }
 function rowsOf(raw: any): any[] { return Array.isArray(raw) ? raw : raw?.rows ?? [] }
 async function auth(request: NextRequest) { const token = tokenOf(request); return token ? verifyJWT(token) : null }
 export async function GET(request: NextRequest) {

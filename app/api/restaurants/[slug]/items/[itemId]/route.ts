@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getOne, getAll } from '@/lib/db';
+import { RATE_LIMITS, enforceRateLimit } from '@/lib/rate-limit';
 
 /**
  * Unified detail endpoint for either a menu item or a manual popular dish.
@@ -19,10 +20,14 @@ import { getOne, getAll } from '@/lib/db';
  *   }
  */
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ slug: string; itemId: string }> }
 ) {
   try {
+    // Public storefront endpoint: 120 requests a minute per IP.
+    const limited = await enforceRateLimit(request, RATE_LIMITS.publicSearchIp);
+    if (limited) return limited;
+
     const { slug, itemId } = await params;
 
     const business = await getOne(

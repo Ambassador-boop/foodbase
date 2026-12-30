@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { uploadImage } from '@/lib/cloudinary';
 import { publicEnv } from '@/lib/env-public';
 import { apiErrorMessage } from '@/lib/api/errors';
+import { adminHref } from '@/lib/links';
 
 interface User {
   id: string;
@@ -117,7 +118,7 @@ export default function RegisterBusinessPage() {
         throw new Error(apiErrorMessage(data, 'Failed to register business'));
       }
 
-      router.push('/admin/businesses');
+      router.push(adminHref('/businesses'));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -127,7 +128,7 @@ export default function RegisterBusinessPage() {
 
   return (
     <div className="space-y-4">
-      <Link href="/admin/businesses" className="flex items-center gap-2 text-primary text-sm hover:underline">
+      <Link href={adminHref("/businesses")} className="flex items-center gap-2 text-primary text-sm hover:underline">
         <ChevronLeft className="w-4 h-4" />
         Back to Businesses
       </Link>

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { getActiveBusinessForUser } from '@/lib/active-business';
 import { reconcileBusinessWithdrawals } from '@/lib/withdrawals';
 
@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
     // Get authenticated user
     let token = req.headers.get('authorization')?.replace('Bearer ', '');
     if (!token) {
-      token = req.cookies.get('auth_token')?.value;
+      token = tokenFromCookies(req);
     }
 
     if (!token) {

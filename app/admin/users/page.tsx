@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, AlertCircle, Edit2, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { apiErrorMessage } from '@/lib/api/errors';
+import { adminHref } from '@/lib/links';
 
 interface User {
   id: string;
@@ -77,7 +78,7 @@ export default function UsersPage() {
           <h1 className="text-2xl font-bold mb-1">Users</h1>
           <p className="text-xs text-muted-foreground">Manage admin and business owner accounts</p>
         </div>
-        <Link href="/admin/users/new">
+        <Link href={adminHref("/users/new")}>
           <Button className="h-8 text-xs bg-primary text-white hover:bg-primary-dark">
             <Plus className="w-4 h-4 mr-1" />
             Create User
@@ -131,7 +132,7 @@ export default function UsersPage() {
                       </td>
                       <td className="px-3 py-2 text-center">
                         <div className="flex items-center justify-center gap-2">
-                          <Link href={`/admin/users/edit/${user.id}`}>
+                          <Link href={adminHref(`/users/edit/${user.id}`)}>
                             <button className="p-1 hover:bg-muted/5 rounded transition-colors">
                               <Edit2 className="w-4 h-4 text-primary" />
                             </button>
@@ -183,7 +184,7 @@ export default function UsersPage() {
                 </div>
 
                 <div className="flex gap-2 pt-2 border-t border-border">
-                  <Link href={`/admin/users/edit/${user.id}`} className="flex-1">
+                  <Link href={adminHref(`/users/edit/${user.id}`)} className="flex-1">
                     <button className="w-full py-1.5 text-xs text-primary border border-primary rounded hover:bg-primary/5 transition-colors flex items-center justify-center gap-1">
                       <Edit2 className="w-3 h-3" />
                       Edit

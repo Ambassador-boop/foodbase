@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { comparePin, hashPin } from '@/lib/pin-utils';
 import { z } from 'zod';
@@ -18,7 +18,7 @@ function validPin(pin: string) {
 }
 export async function POST(req: NextRequest) {
   try {
-    const t = req.headers.get('authorization')?.replace('Bearer ', '') || req.cookies.get('auth_token')?.value; const p = t ? await verifyJWT(t) : null; const uid = p && ((p as any).userId || (p as any).id);
+    const t = req.headers.get('authorization')?.replace('Bearer ', '') || tokenFromCookies(req); const p = t ? await verifyJWT(t) : null; const uid = p && ((p as any).userId || (p as any).id);
     if (!uid) return fail('UNAUTHORIZED', 'Unauthorized', 401);
 
     const parsed = await parseBody(req, ConfirmPinBody, 'Check the code and your new PIN.');

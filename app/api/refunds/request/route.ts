@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { verifyJWT } from '@/lib/auth';
+import { tokenFromCookies, verifyJWT } from '@/lib/auth';
 import { createAndSendRefund } from '@/lib/refunds';
 import { getActiveBusinessForUser } from '@/lib/active-business';
 import { normalizeAmount, requireTicket } from '@/lib/security/pin';
@@ -28,7 +28,7 @@ const RefundRequestBody = z.object({
 
 export async function POST(request: NextRequest) {
   try {
-    const token = request.headers.get('authorization')?.replace('Bearer ', '') || request.cookies.get('auth_token')?.value;
+    const token = request.headers.get('authorization')?.replace('Bearer ', '') || tokenFromCookies(request);
     if (!token) return fail('UNAUTHORIZED', 'Unauthorized', 401);
     const payload = await verifyJWT(token);
     if (!payload) return fail('UNAUTHORIZED', 'Invalid token', 401);

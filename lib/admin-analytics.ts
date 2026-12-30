@@ -20,6 +20,7 @@ import { query } from '@/lib/db'
 import { periodSqlParams, nextSettlementRun } from '@/lib/admin-period'
 import type { AdminPeriod } from '@/lib/admin-period'
 import { getPaystackBalance } from '@/lib/paystack'
+import { adminUrl } from '@/lib/links';
 
 export const PAID_ORDER_CONDITION = "o.payment_status IN ('paid', 'completed')"
 
@@ -786,7 +787,7 @@ export async function getAttentionQueue(options: { includeRows?: boolean } = {})
       amount: balance,
       status: 'deficit',
       created_at: null,
-      href: `/admin/businesses/${business.id}`,
+      href: adminUrl(`/businesses/${business.id}`),
       business_id: String(business.id),
       resolvable: false,
       severity: 'danger',
@@ -805,7 +806,7 @@ export async function getAttentionQueue(options: { includeRows?: boolean } = {})
       amount: gap,
       status: 'unreconciled',
       created_at: null,
-      href: `/admin/businesses/${entry.id}`,
+      href: adminUrl(`/businesses/${entry.id}`),
       business_id: String(entry.id),
       resolvable: false,
       severity: 'warning',
@@ -823,7 +824,7 @@ export async function getAttentionQueue(options: { includeRows?: boolean } = {})
       amount: round2(stored - derived),
       status: 'pending_drift',
       created_at: null,
-      href: `/admin/businesses/${entry.id}`,
+      href: adminUrl(`/businesses/${entry.id}`),
       business_id: String(entry.id),
       resolvable: false,
       severity: 'warning',
@@ -840,7 +841,7 @@ export async function getAttentionQueue(options: { includeRows?: boolean } = {})
       amount: round2(refunded - paid),
       status: 'over_refunded',
       created_at: null,
-      href: entry.order_id ? `/admin/transactions/${entry.order_id}` : '/admin/transactions',
+      href: entry.order_id ? adminUrl(`/transactions/${entry.order_id}`) : adminUrl('/transactions'),
       business_id: entry.business_id ? String(entry.business_id) : null,
       order_id: entry.order_id ? String(entry.order_id) : null,
       resolvable: false,
@@ -858,7 +859,7 @@ export async function getAttentionQueue(options: { includeRows?: boolean } = {})
       amount: null,
       status: 'unresolved',
       created_at: entry.created_at ? new Date(String(entry.created_at)).toISOString() : null,
-      href: orderId ? `/admin/transactions/${orderId}` : null,
+      href: orderId ? adminUrl(`/transactions/${orderId}`) : null,
       order_id: orderId,
       resolvable: true,
       severity: 'warning',
@@ -873,7 +874,7 @@ export async function getAttentionQueue(options: { includeRows?: boolean } = {})
     amount: round2(num(entry.amount)),
     status: String(entry.status ?? 'pending'),
     created_at: entry.created_at ? new Date(String(entry.created_at)).toISOString() : null,
-    href: '/admin/withdrawals',
+    href: adminUrl('/withdrawals'),
     business_id: entry.business_id ? String(entry.business_id) : null,
     resolvable: false,
     severity: 'warning',
@@ -887,7 +888,7 @@ export async function getAttentionQueue(options: { includeRows?: boolean } = {})
     amount: round2(num(entry.amount)),
     status: String(entry.status ?? 'pending'),
     created_at: entry.created_at ? new Date(String(entry.created_at)).toISOString() : null,
-    href: entry.order_id ? `/admin/transactions/${entry.order_id}` : '/admin/transactions',
+    href: entry.order_id ? adminUrl(`/transactions/${entry.order_id}`) : adminUrl('/transactions'),
     business_id: entry.business_id ? String(entry.business_id) : null,
     order_id: entry.order_id ? String(entry.order_id) : null,
     resolvable: false,
@@ -908,7 +909,7 @@ export async function getAttentionQueue(options: { includeRows?: boolean } = {})
       amount: round2(num(entry.amount)),
       status,
       created_at: entry.created_at ? new Date(String(entry.created_at)).toISOString() : null,
-      href: entry.kind === 'sms_funding' ? '/admin' : '/admin/withdrawals',
+      href: entry.kind === 'sms_funding' ? adminUrl('/') : adminUrl('/withdrawals'),
       resolvable: false,
       severity: needsReversal && terminalFailure ? 'danger' : 'warning',
     }
@@ -922,7 +923,7 @@ export async function getAttentionQueue(options: { includeRows?: boolean } = {})
     amount: round2(num(entry.amount)),
     status: String(entry.payment_status ?? 'paid'),
     created_at: entry.paid_at ? new Date(String(entry.paid_at)).toISOString() : null,
-    href: `/admin/transactions/${entry.id}`,
+    href: adminUrl(`/transactions/${entry.id}`),
     business_id: entry.business_id ? String(entry.business_id) : null,
     order_id: String(entry.id),
     resolvable: false,

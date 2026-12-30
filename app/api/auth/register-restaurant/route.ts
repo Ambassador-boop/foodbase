@@ -3,7 +3,9 @@ import { cookies } from 'next/headers'
 import crypto from 'node:crypto'
 import { nanoid } from 'nanoid'
 import { getOne, query } from '@/lib/db'
-import { hashPassword, createJWT, setAuthCookie } from '@/lib/auth'
+import { hashPassword } from '@/lib/auth'
+import { createSession, applySessionCookie } from '@/lib/session'
+import { dashUrl } from '@/lib/links'
 import { ACTIVE_BUSINESS_COOKIE } from '@/lib/active-business'
 import {
   registrationSchema,
@@ -272,10 +274,25 @@ async function registerRestaurant(request: NextRequest) {
     userAgent: truncateUserAgent(request.headers.get('user-agent')),
   })
 
-  // ---- Sign in with the existing cookie flow ------------------------------
+  // ---- Sign in: a real session row, the same cookie the sign-in form sets ---
   try {
-    const token = await createJWT({ userId, role: 'business_owner', businessId })
-    await setAuthCookie(token)
+    // The owner holds exactly one role at registration. A second one can be
+    // added later (an owner who also orders food).
+    await query(
+      `INSERT INTO user_roles (user_id, role) VALUES ($1, 'business_owner')
+       ON CONFLICT (user_id, role) DO NOTHING`,
+      [userId],
+    ).catch(() => {
+      // user_roles arrives with migration 0002; a registration that lands before
+      // it is applied still works, the roles are read from users.role instead.
+    })
+    const { token } = await createSession({
+      userId,
+      activeRole: 'business_owner',
+      ip,
+      userAgent: truncateUserAgent(request.headers.get('user-agent')),
+    })
+    await applySessionCookie(token, 'business_owner')
     const cookieStore = await cookies()
     cookieStore.set(ACTIVE_BUSINESS_COOKIE, businessId, {
       httpOnly: true,
@@ -290,7 +307,7 @@ async function registerRestaurant(request: NextRequest) {
     return NextResponse.json(
       {
         success: true,
-        redirectUrl: '/login?registered=1',
+        redirectUrl: `${dashUrl('/onboarding')}?registered=1`,
         message: 'Your restaurant is live. Sign in to finish setting up.',
       },
       { status: 201 },
@@ -312,7 +329,7 @@ async function registerRestaurant(request: NextRequest) {
         ownerName: ownerName,
         restaurantName: data.restaurant_name,
         slug,
-        dashboardUrl: `${origin}/dashboard/onboarding`,
+        dashboardUrl: dashUrl('/onboarding'),
       })
     } catch (error) {
       console.error('[register-restaurant] welcome email failed', error)
@@ -356,7 +373,7 @@ async function registerRestaurant(request: NextRequest) {
   return NextResponse.json(
     {
       success: true,
-      redirectUrl: '/dashboard/onboarding',
+      redirectUrl: dashUrl('/onboarding'),
       business: { id: businessId, name: data.restaurant_name, slug },
     },
     { status: 201 },

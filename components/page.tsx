@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowLeft, AlertCircle, Loader2 } from 'lucide-react';
+import { dashHref } from '@/lib/links';
 
 interface ColorConfig {
   backgroundColor?: string;
@@ -95,7 +96,7 @@ export default function PreviewPage() {
           <h1 className="text-3xl font-bold text-foreground mb-2">Preview Page</h1>
           <p className="text-sm text-muted-foreground">{pageTypeMap[pageType] || pageType}</p>
         </div>
-        <Link href={`/dashboard/menu/customize?businessId=${businessId}`}>
+        <Link href={dashHref(`/menu/customize?businessId=${businessId}`)}>
           <Button variant="outline" className="text-xs h-9">
             <ArrowLeft className="w-3 h-3 mr-1" />
             Back to Customize

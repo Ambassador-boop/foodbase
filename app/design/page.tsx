@@ -35,6 +35,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { formatDate, formatDateTime, formatNaira } from '@/lib/format'
 import { ToastDemo } from './toast-demo'
+import { dashHref } from '@/lib/links';
 
 /**
  * /design - the design system on one page.
@@ -621,7 +622,7 @@ export default async function DesignPage({
                   <Breadcrumb>
                     <BreadcrumbList>
                       <BreadcrumbItem>
-                        <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
+                        <BreadcrumbLink href={dashHref("/")}>Dashboard</BreadcrumbLink>
                       </BreadcrumbItem>
                       <BreadcrumbSeparator />
                       <BreadcrumbItem>
