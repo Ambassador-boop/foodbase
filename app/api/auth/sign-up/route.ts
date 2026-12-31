@@ -9,6 +9,7 @@ import { RATE_LIMITS, clientIp, checkRateLimit } from '@/lib/rate-limit';
 import { recordAudit } from '@/lib/audit';
 import { applySessionCookie, createSession } from '@/lib/session';
 import { defaultLandingPath } from '@/lib/hosts';
+import { grantRole } from '@/lib/roles';
 import { signInRateLimitMessage } from '@/lib/auth/messages';
 
 /**
@@ -63,13 +64,16 @@ export async function POST(request: NextRequest) {
       [userId, normalisedEmail, passwordHash, firstName, lastName, phone || null],
     );
 
-    await query(
-      `INSERT INTO user_roles (user_id, role) VALUES ($1, 'customer')
-       ON CONFLICT (user_id, role) DO NOTHING`,
-      [userId],
-    ).catch(() => {
-      // user_roles arrives with migration 0002; the session falls back to
-      // users.role until it exists.
+    // Both role stores, written together by lib/roles.ts. If migration 0002 is
+    // not applied yet this throws, and the account still exists with
+    // users.role = 'customer': the sign-up is not worth failing over a table
+    // that is about to exist, and GET /api/admin/health/roles reports the drift.
+    await grantRole(userId, 'customer', {
+      source: 'sign_up',
+      ip: clientIp(request),
+      userAgent: request.headers.get('user-agent'),
+    }).catch((error: unknown) => {
+      console.error('[sign-up] role membership not written:', error);
     });
 
     const { token } = await createSession({

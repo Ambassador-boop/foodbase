@@ -52,6 +52,7 @@ export const ADMIN_API_PERMISSIONS: Readonly<Record<string, Permission>> = {
   '/api/admin/businesses/registrations': 'businesses.view',
   '/api/admin/businesses/summary': 'businesses.view',
   '/api/admin/export': 'transactions.view',
+  '/api/admin/health/roles': 'security.view',
   '/api/admin/me': 'dashboard.view',
   '/api/admin/metrics': 'dashboard.view',
   '/api/admin/overview': 'dashboard.view',

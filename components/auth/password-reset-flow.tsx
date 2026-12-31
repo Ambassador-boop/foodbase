@@ -13,13 +13,18 @@ type Step = 'email' | 'otp' | 'password' | 'success';
 /**
  * The password reset flow, unchanged in behaviour from the page it came from.
  *
- * Two entries: /forgot-password starts at the email step, /reset-password can
- * start at the code step when it is handed an `otpId` (a link from a support
- * reply, for example). The requests, the fields and the order are the same as
- * before this batch.
+ * Three entries:
+ *
+ *  - /forgot-password starts at the email step;
+ *  - /reset-password?otpId=… starts at the code step (a support reply);
+ *  - /reset-password?otpId=…&token=… starts at the new-password step, which is
+ *    the set-password link an admin's account creation sends a new staff member.
+ *
+ * The token is held in state and sent once, in the reset request. It is not
+ * stored, put in a URL, or logged.
  */
-export function PasswordResetFlow({ initialOtpId }: { initialOtpId?: string }) {
-  const [step, setStep] = useState<Step>(initialOtpId ? 'otp' : 'email');
+export function PasswordResetFlow({ initialOtpId, initialToken }: { initialOtpId?: string; initialToken?: string }) {
+  const [step, setStep] = useState<Step>(initialToken ? 'password' : initialOtpId ? 'otp' : 'email');
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -68,7 +73,9 @@ export function PasswordResetFlow({ initialOtpId }: { initialOtpId?: string }) {
       const response = await fetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ otpId, otp, newPassword }),
+        // Exactly one secret: the token from a set-password link, or the code
+        // the person typed.
+        body: JSON.stringify(initialToken ? { otpId, token: initialToken, newPassword } : { otpId, otp, newPassword }),
       });
       const data = await response.json();
       if (!response.ok) {

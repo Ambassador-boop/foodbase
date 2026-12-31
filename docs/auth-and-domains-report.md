@@ -1,12 +1,13 @@
 # Sign-in, roles and domains — batch report
 
-Branch `auth-and-domains`, one commit, not merged. Everything below is what the
-branch contains; the pull request itself is blocked on GitHub access (see
-"Not done" at the end).
+Branch `auth-and-domains`, pull request **#32**, not merged. Everything below is
+what the branch contains: sections 1 to 8 are the first push, section 9 is the
+follow-up (the customer host moved to `app.foodbase.ng`, staff invitations, the
+role module, the session purge).
 
 ---
 
-## 1. The two migrations
+## 1. The migrations
 
 Written, not run. Neither has touched a database.
 
@@ -332,7 +333,7 @@ link to orders is now `/orders`.
 | Name | What it is |
 | --- | --- |
 | `NEXT_PUBLIC_ROOT_DOMAIN` | The apex domain the five hosts hang off: `foodbase.ng` in production, `localhost:3000` in development. |
-| `COOKIE_DOMAIN` | The session cookie's Domain, `.foodbase.ng` in production so accounts, dash and admin share it; unset in development. |
+| `COOKIE_DOMAIN` | The session cookie's Domain, `.foodbase.ng` in production so accounts, dash, admin and app share it; unset in development. |
 | `LEGACY_TOKEN_UNTIL` | The last date an old `auth_token` cookie is accepted, e.g. `2027-01-29`. Unset means closed. |
 | `GOOGLE_CLIENT_ID` | Google OAuth client id for the sign-in button. |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret, used by the callback only. |
@@ -440,16 +441,17 @@ any URL; it also sticks in a `__host` cookie so navigation keeps the host.
 ### Looks wrong, left alone deliberately
 
 1. **`users.role` and `user_roles` now both exist.** The brief keeps `users.role`
-   for compatibility and I did not change it. The risk is drift: a role changed
-   in `user_roles` without the column (or the reverse) leaves a person holding
-   two different answers. The staff routes keep the two in step, and
-   `getSession` prefers `user_roles` and falls back to the column, but nothing
-   yet *reconciles* them. A later batch should make `users.role` a generated
-   read of `user_roles`, or drop it.
-2. **`AdminUserBody` still accepts a `password_hash` in the request body** and
-   writes it as sent. It predates the password helper and is not used to sign
-   anyone in, but an admin could set a hash that is not bcrypt cost 12. It should
-   take a plain password and hash it, or take nothing.
+   for compatibility and I did not change it. Every write now goes through
+   `lib/roles.ts` (section 9), which writes both in one transaction, and
+   `GET /api/admin/health/roles` lists anyone whose two stores disagree. What is
+   still true: nothing *repairs* drift automatically, and a sign-up that lands
+   before migration 0002 is applied logs the failure and leaves the drift for the
+   check to report. A later batch could make `users.role` a generated read of
+   `user_roles`, or drop it.
+2. ~~**`AdminUserBody` still accepts a `password_hash` in the request body.**~~
+   **Fixed in section 9**: the field is gone and a request carrying it is refused
+   with 422. An admin now creates an account with no password at all and the
+   person is emailed a single-use link.
 3. **`/api/auth/legacy-bridge` is a public endpoint** that exchanges an old cookie
    for a session. It only accepts a valid legacy JWT inside the window and never
    for an admin, but it is reachable by anyone holding such a token, which is the
@@ -470,3 +472,217 @@ any URL; it also sticks in a `__host` cookie so navigation keeps the host.
    `getTokenFromRequest`** delegating to the new code. The 80 callers that were
    not rewritten are still on the old names, so the batch is half-migrated by
    design.
+
+---
+
+## 9. Follow-up batch
+
+The customer host, staff invitations, one place that writes roles, and a purge
+for old sessions. Same rules as before: no SQL run, nothing merged, and
+settlement, refunds, withdrawals and fees untouched.
+
+### 9.1 The customer host is `app.foodbase.ng`
+
+The host kind `my` is now `customer`, and its label is `app`. The five hosts:
+
+| Host | Kind | Serves |
+| --- | --- | --- |
+| `foodbase.ng` | `public` | the storefront and the public pages |
+| `accounts.foodbase.ng` | `accounts` | sign in, sign up, reset, verify |
+| `dash.foodbase.ng` | `dash` | the restaurant dashboard |
+| `admin.foodbase.ng` | `admin` | the platform admin |
+| `app.foodbase.ng` | `customer` | the customer account |
+
+What moved, in one pass:
+
+- `lib/hosts.ts`: `HOST_KINDS` ends in `'customer'`, `HOST_LABELS.customer` is
+  `'app'`, `hostKind` maps the label `app` to it, and `resolveRoute` rewrites the
+  customer host under `/h/customer`. In development the form is
+  `app.localhost:3000`, and the `__host` override takes `__host=customer`
+  (`__host=my` is now ignored, like any other unknown value).
+- `app/h/my` is renamed to `app/h/customer` (`git mv`, so the history follows).
+- `lib/links.ts`: `myUrl` is now `customerUrl`, `myHref` is now `customerHref`.
+  Callers updated: `app/h/customer/layout.tsx`, `components/auth/profile-menu.tsx`,
+  `components/auth/access-denied.tsx`.
+- `proxy.ts`: the auth gate guards `dash`, `admin` and `customer`.
+- The redirect allow-list (`isAllowedNextTarget`) and the CSRF origin check
+  (`isFoodBaseHost`) both accept `app.foodbase.ng` and refuse `my.foodbase.ng`.
+- `lib/reserved-slugs.ts`: `my` stays reserved (it costs nothing and a restaurant
+  called "my" is a bad address whatever the host is called), and `app` was
+  already reserved.
+- Tests and this report.
+
+**One bug this found.** The allow-list and the CSRF check matched a subdomain
+label against `HOST_KINDS`, which worked only while every label equalled its
+kind. With `customer` at the label `app` they would have refused
+`app.foodbase.ng` outright: the customer host would have failed CSRF on every
+POST and the `next` parameter would have refused its own host. Both now use
+`isHostLabel()` from `lib/hosts.ts`, which compares labels. The new test
+("accepts an absolute URL on each of the five hosts") is what caught it.
+
+**The grep.** Searching the whole repository for `my.foodbase`, `'my'`, `"my"`,
+`myUrl`, `h/my` and `HOST_LABELS.my` now returns only:
+
+| Where | Why it is still there |
+| --- | --- |
+| `lib/reserved-slugs.ts` and `tests/unit/reserved-slugs.test.ts` | the reserved slug `my`, kept on purpose |
+| `tests/unit/hosts.test.ts` | three assertions that `my.foodbase.ng` is **refused** and resolves to `public`, and one that `__host=my` is not a host kind |
+| `docs/auth-and-domains-report.md` | the reserved slug list quoted in section 5 |
+
+No application code, no route, no link helper and no page mentions the old host.
+`myUrl` and `h/my` return nothing at all.
+
+The customer redirect after sign-in is unchanged:
+`https://foodbase.ng/restaurants/near-me` (`defaultLandingPath('customer')`).
+
+### 9.2 Creating a staff account
+
+`POST /api/admin/users` and `PUT /api/admin/users/[userId]` no longer accept a
+`password_hash`, and the schema is `.strict()`, so a request that carries one is
+refused with **422** rather than having it quietly stripped.
+
+Creating a staff member now takes first name, last name, email, phone, role and
+`admin_role` (optional), and then:
+
+1. the row is inserted with `password_hash = NULL`: the account exists and cannot
+   be signed in to;
+2. `setPrimaryRole` writes both role stores in one transaction, with an audit row;
+3. `createSetPasswordInvite` writes a row in the **existing** `password_reset_otps`
+   table (`purpose = 'set_password'`, `token_hash` = SHA-256 of a 32-byte token,
+   `otp_code` NULL, 48 hours) and emails the person a link to
+   `accounts.foodbase.ng/reset-password?otpId=…&token=…` through the existing
+   Brevo sender;
+4. two audit rows: `admin.user_created` and `admin.user_invited` (with `sent`).
+
+The person lands on the reset page at the **new-password** step, because the
+token already proves the address. `POST /api/auth/reset-password` accepts either
+`{otpId, otp, newPassword}` (the code flow, unchanged) or
+`{otpId, token, newPassword}`; it compares the token's hash with the stored one
+using the constant-time comparison in `lib/session/token.ts`, marks the row
+`is_verified = true` (single use) and revokes the account's other sessions, as a
+reset always did. A code cannot be used on a token row and a token cannot be used
+on a code row.
+
+Only an **owner** admin may create an admin or set an `admin_role`; the edit route
+applies the same rule to changes. The existing rules stay: nobody changes their
+own `admin_role`, and the last owner cannot be demoted, deactivated or deleted.
+
+`role` is now limited to the three values the `user_role` enum has
+(`customer`, `business_owner`, `admin`). The old body also accepted `staff`,
+which no enum value matches: a request using it failed at the insert with a 500.
+
+### 9.3 `lib/roles.ts`: one place that writes roles
+
+`grantRole(userId, role)`, `revokeRole(userId, role)` and
+`setPrimaryRole(userId, role, context)`. Each writes `users.role` and
+`user_roles` in **one transaction** (`sql.transaction`, one atomic batch with the
+Neon HTTP driver) and writes an `auth.role_changed` audit row naming the change
+(`granted` / `revoked` / `primary`), the role, the previous role and the source.
+
+- `grantRole` adds the membership, and repairs `users.role` only when it does not
+  name a role the person already holds, so granting `customer` to a restaurant
+  owner does not change the role they sign in with.
+- `revokeRole` deletes the membership and moves `users.role` to another role the
+  person still holds. It refuses to remove the **last** role: `users.role` is NOT
+  NULL and an account with no role could sign in and do nothing.
+- `setPrimaryRole` makes the role the one they sign in as and adds the membership
+  if it was missing. This is what the admin edit route calls.
+
+Callers replaced: `app/api/auth/sign-up`, `app/api/auth/google/callback`,
+`app/api/auth/register-restaurant`, `app/api/admin/users` (POST) and
+`app/api/admin/users/[userId]` (PUT). Those three sign-up paths keep a `.catch`
+that logs instead of failing: if migration 0002 is not applied yet the account
+still exists with the right `users.role`, and the drift is reported by the check
+below rather than by a 500 during registration.
+
+**The check.** `db/checks/roles_consistent.sql` is read only and lists every
+account whose `users.role` is missing from `user_roles`, whose `user_roles` is
+empty, or whose only `user_roles` row disagrees with `users.role`. The same query
+is exported as `ROLES_CONSISTENT_SQL` and served by
+`GET /api/admin/health/roles` (`security.view`, `Cache-Control: no-store`), so
+the answer from the console and the answer from psql cannot differ;
+`tests/unit/roles.test.ts` compares the file to the constant.
+
+```sql
+SELECT id, email, users_role, user_roles, problem
+  FROM (/* see db/checks/roles_consistent.sql for the full query */) held;
+```
+
+Expected after migration 0002 and a clean run: zero rows.
+
+### 9.4 Purging old sessions
+
+`GET /api/cron/purge-sessions`, guarded by the same `Authorization: Bearer
+$CRON_SECRET` as settlement (the guard moved to `lib/cron.ts` so both routes
+share it; the settlement route's behaviour is unchanged). It deletes sessions
+that were revoked, or expired, **more than 30 days ago**, in batches of 1000,
+and returns `{ deleted, batches, more }`. `more: true` means there was more than
+one request's worth and tomorrow's run continues.
+
+`vercel.json` now has two entries: purge at **03:00 UTC** and settlement at
+**04:00 UTC**, unchanged, an hour apart so they never overlap.
+
+### 9.5 Smaller items
+
+- **`/api/auth/legacy-bridge`** still writes on a GET, and now says why in the
+  route: a page load cannot POST, the proxy has no database, a Server Component
+  cannot set a cookie, and a redirect target is the only thing that can do both
+  in one hop. It also explains what stops it repeating itself (it only exchanges
+  when the request carries no session cookie, and the window closes at
+  `LEGACY_TOKEN_UNTIL`). Every response now carries `Cache-Control: no-store`,
+  because the answer depends on the caller's cookie.
+- **Migration 0002 check query**, for pasting back:
+
+```sql
+SELECT
+  (SELECT count(*) FROM sessions)                                   AS sessions,
+  (SELECT count(*) FROM user_roles)                                 AS user_roles,
+  (SELECT count(*) FROM users u JOIN user_roles r
+     ON r.user_id = u.id AND r.role = u.role::text)                 AS roles_backfilled,
+  (SELECT count(*) FROM users WHERE role = 'admin'
+     AND admin_role = 'owner')                                      AS admins_ownered,
+  (SELECT to_regclass('public.audit_log')  IS NOT NULL)             AS audit_log,
+  (SELECT to_regclass('public.oauth_identities') IS NOT NULL)       AS oauth_identities;
+```
+
+  Expected: `sessions` = 0, `roles_backfilled` = the number of users,
+  `admins_ownered` = the number of admins, both flags true.
+
+### 9.6 The third migration
+
+`db/migrations/0003_set_password_tokens.sql` and its `.down.sql`. It reuses
+`password_reset_otps` rather than adding a table: `otp_code` becomes nullable, and
+`token_hash` and `purpose` are added. Additive and nullable only; every existing
+row keeps `purpose = 'reset'` and its code, and the code flow reads it exactly as
+before. A check constraint (`otp_code IS NOT NULL OR token_hash IS NOT NULL`)
+keeps a row from being neither.
+
+The down migration deletes token rows first, because they carry no `otp_code` and
+the restored NOT NULL would fail on them.
+
+### 9.7 Tests added in this batch
+
+| File | What it pins down |
+| --- | --- |
+| `tests/unit/hosts.test.ts` | all five hosts including `app`, `app.foodbase.ng` → `/h/customer`, the allow-list refusing `my.foodbase.ng`, `__host=customer` working and `__host=my` ignored |
+| `tests/unit/roles.test.ts` | both tables written in one transaction, the audit row, the last-role refusal, and the check file matching the exported SQL |
+| `tests/unit/set-password.test.ts` | the token is 43 characters, stored only as a hash, the row is a `password_reset_otps` row with no code and a 48-hour expiry, and the route compares hashes |
+| `tests/unit/admin-users-input.test.ts` | both admin user schemas refuse `password_hash` (including `null` and `''`), `staff` is refused, and the create route writes `NULL` and sends the invite |
+| `tests/unit/session-purge.test.ts` | the 30-day boundary in both directions, revocation counted from when it happened, and batching that stops on a short batch |
+
+`pnpm typecheck`, `pnpm lint`, `pnpm test` (444 tests) and `pnpm build` all pass.
+
+### 9.8 Not done in this batch
+
+1. **The reserved-slug and role-consistency checks were not run against the
+   database** (no SQL in this batch). Both queries are above and in
+   `db/checks/roles_consistent.sql`.
+2. **Migration 0003 must be applied before an admin creates a staff account.**
+   Until it is, the invite insert fails on the unknown columns. The account is
+   still created, without a password, and the route reports
+   `invite.sent: false` with a warning.
+3. **Nothing repairs role drift automatically.** The health route lists it; a
+   person or a later migration has to fix it.
+4. **No screen sends a replacement set-password link yet.** If the email fails or
+   the 48 hours pass, the admin route has no "send another link" button; the
+   module (`createSetPasswordInvite`) is there for it.

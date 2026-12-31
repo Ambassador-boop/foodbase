@@ -101,8 +101,8 @@ export function proxy(request: NextRequest) {
     return carryOverride(NextResponse.redirect(decision.location, decision.status), carry);
   }
 
-  // ---- The auth gate: dash, admin and my ---------------------------------
-  const guarded = resolved.kind === 'dash' || resolved.kind === 'admin' || resolved.kind === 'my';
+  // ---- The auth gate: dash, admin and customer ---------------------------
+  const guarded = resolved.kind === 'dash' || resolved.kind === 'admin' || resolved.kind === 'customer';
   if (guarded) {
     const hasSession =
       hasCookie(request, SESSION_COOKIE_PRODUCTION) || hasCookie(request, SESSION_COOKIE_DEVELOPMENT);

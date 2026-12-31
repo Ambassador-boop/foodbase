@@ -56,9 +56,9 @@ export function adminUrl(path = ''): string {
   return absolute('admin', path);
 }
 
-/** `https://my.foodbase.ng` */
-export function myUrl(path = ''): string {
-  return absolute('my', path);
+/** `https://app.foodbase.ng` */
+export function customerUrl(path = ''): string {
+  return absolute('customer', path);
 }
 
 /** `/pricing`, for links rendered on the public host. */
@@ -81,7 +81,7 @@ export function adminHref(path = ''): string {
   return cleanPath(path);
 }
 
-/** `/`, for links rendered on the my host. */
-export function myHref(path = ''): string {
+/** `/`, for links rendered on the app host. */
+export function customerHref(path = ''): string {
   return cleanPath(path);
 }

@@ -81,6 +81,43 @@ export async function sendOTPEmail(
   return sendBrevoEmail(email, 'FoodBase Password Reset Code', htmlContent);
 }
 
+/**
+ * The link a new staff account receives to choose its first password.
+ *
+ * Sent by an admin's "create account", not by the person themselves, so the
+ * wording says who did it and what to do if it was not expected.
+ */
+export async function sendSetPasswordEmail(input: {
+  to: string;
+  name: string;
+  link: string;
+  hours: number;
+}): Promise<boolean> {
+  const htmlContent = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+      <div style="background-color: #8E3800; padding: 20px; text-align: center; border-radius: 5px 5px 0 0;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 24px;">Set your FoodBase password</h1>
+      </div>
+      <div style="background-color: #f9f9f9; padding: 30px; border-radius: 0 0 5px 5px;">
+        <p>Hi ${input.name},</p>
+        <p>An administrator created a FoodBase account for this address. Choose your password to finish setting it up.</p>
+        <p style="margin: 24px 0;">
+          <a href="${input.link}" style="background-color: #8E3800; color: #ffffff; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: bold;">Choose your password</a>
+        </p>
+        <p style="color: #666; font-size: 13px;">This link works once, and expires in ${input.hours} hours. If it expires, ask the administrator to send a new one.</p>
+        <p style="color: #666; font-size: 13px;">If you were not expecting this, you can ignore this email: the account has no password and nobody can sign in to it.</p>
+        <hr style="border: none; border-top: 1px solid #ddd; margin: 30px 0;">
+        <p style="color: #999; font-size: 11px; text-align: center; line-height: 1.6;">
+          © ${new Date().getFullYear()} FoodBase. All rights reserved, in conjunction with Wisdom Technologies.<br>
+          <a href="https://foodbase.ng/support" style="color: #8E3800; text-decoration: none;">Contact Support</a>
+        </p>
+      </div>
+    </div>
+  `;
+
+  return sendBrevoEmail(input.to, 'FoodBase — set your password', htmlContent);
+}
+
 export async function sendPINSetupEmail(
   email: string,
   otp: string,

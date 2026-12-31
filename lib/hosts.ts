@@ -7,7 +7,7 @@
  *   accounts.foodbase.ng   sign in, sign up, reset, verify            -> accounts
  *   dash.foodbase.ng       the restaurant dashboard                   -> dash
  *   admin.foodbase.ng      the platform admin                         -> admin
- *   my.foodbase.ng         the customer account                       -> my
+ *   app.foodbase.ng        the customer account                       -> customer
  *
  * Everything in this module is a pure function of its arguments: no database,
  * no cookies, no request object, no `next/headers`. That is what lets the proxy
@@ -19,7 +19,7 @@
  * deployment still resolves rather than 500-ing on every request.
  */
 
-export const HOST_KINDS = ['public', 'accounts', 'dash', 'admin', 'my'] as const;
+export const HOST_KINDS = ['public', 'accounts', 'dash', 'admin', 'customer'] as const;
 
 export type HostKind = (typeof HOST_KINDS)[number];
 
@@ -28,7 +28,7 @@ export const HOST_LABELS: Record<Exclude<HostKind, 'public'>, string> = {
   accounts: 'accounts',
   dash: 'dash',
   admin: 'admin',
-  my: 'my',
+  customer: 'app',
 };
 
 export const DEFAULT_ROOT_DOMAIN = 'foodbase.ng';
@@ -66,6 +66,18 @@ export function normaliseHost(host: string): string {
     .replace(/:(443|80)$/, '');
 }
 
+/**
+ * True when a subdomain label is one FoodBase serves.
+ *
+ * The label and the kind are no longer the same string: the customer host is
+ * the kind `customer` at the label `app`. Anything that inspects a host name
+ * (`app.foodbase.ng`) must ask about labels, not kinds, or it will refuse the
+ * customer host.
+ */
+export function isHostLabel(label: string): boolean {
+  return (Object.values(HOST_LABELS) as string[]).includes(String(label || '').toLowerCase());
+}
+
 /** True when `value` is one of the five kinds; used to validate the override. */
 export function isHostKind(value: unknown): value is HostKind {
   return typeof value === 'string' && (HOST_KINDS as readonly string[]).includes(value);
@@ -94,7 +106,7 @@ export function hostKind(host: string, domain: string = rootDomain()): HostKind 
   if (last === HOST_LABELS.accounts) return 'accounts';
   if (last === HOST_LABELS.dash) return 'dash';
   if (last === HOST_LABELS.admin) return 'admin';
-  if (last === HOST_LABELS.my) return 'my';
+  if (last === HOST_LABELS.customer) return 'customer';
   return 'public';
 }
 
@@ -183,7 +195,8 @@ export interface ResolveInput {
  *
  *  - `/h/*` is internal. A request for it from outside is a 404, on every host.
  *  - www redirects to the apex, permanently.
- *  - accounts and my rewrite everything under `/h/accounts` and `/h/my`.
+ *  - accounts and customer rewrite everything under `/h/accounts` and
+ *    `/h/customer`.
  *  - dash and admin rewrite to `/dashboard/*` and `/admin/*`, and a request that
  *    still carries the prefix is redirected to the clean path.
  *  - the apex redirects `/dashboard*`, `/admin*` and the old auth paths to the
@@ -210,8 +223,8 @@ export function resolveRoute(input: ResolveInput): RouteDecision {
     return { type: 'rewrite', pathname: path === '/' ? '/h/accounts' : `/h/accounts${path}` };
   }
 
-  if (kind === 'my') {
-    return { type: 'rewrite', pathname: path === '/' ? '/h/my' : `/h/my${path}` };
+  if (kind === 'customer') {
+    return { type: 'rewrite', pathname: path === '/' ? '/h/customer' : `/h/customer${path}` };
   }
 
   if (kind === 'dash') {
@@ -310,7 +323,7 @@ export function isAllowedNextTarget(
   if (host === normaliseHost(domain) || host === `www.${normaliseHost(domain)}`) return true;
   if (host.endsWith(`.${normaliseHost(domain)}`)) {
     const label = host.slice(0, -(normaliseHost(domain).length + 1));
-    if ((HOST_KINDS as readonly string[]).includes(label)) return true;
+    if (isHostLabel(label)) return true;
   }
 
   if (!isProduction) {
