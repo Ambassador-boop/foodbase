@@ -1,51 +1,31 @@
-'use client';
+import Link from 'next/link'
+import { Logo } from '@/components/brand/logo'
 
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Home, ArrowLeft } from 'lucide-react';
+export const metadata = {
+  title: 'Page not found',
+  robots: { index: false, follow: false },
+}
 
+/**
+ * Nothing at this address.
+ *
+ * A heading, one sentence that says what happened and what to do, and one
+ * button. No illustration, no search box that would need JavaScript.
+ */
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <div className="max-w-md w-full text-center">
-        {/* 404 Text */}
-        <div className="mb-8">
-          <h1 className="text-7xl md:text-8xl font-bold text-primary mb-2">404</h1>
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Page Not Found</h2>
-          <p className="text-muted-foreground text-sm leading-relaxed">
-            The page you're looking for doesn't exist. It might have been moved or deleted.
-          </p>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col gap-2">
-          <Link href="/">
-            <Button className="w-full h-9 bg-primary text-white hover:bg-primary-dark text-sm font-medium flex items-center justify-center gap-2">
-              <Home className="w-4 h-4" />
-              Go Home
-            </Button>
-          </Link>
-          <button
-            onClick={() => window.history.back()}
-            className="w-full h-9 border border-border rounded hover:bg-muted text-sm font-medium flex items-center justify-center gap-2 text-foreground transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Go Back
-          </button>
-        </div>
-
-        {/* Additional Info */}
-        <div className="mt-8 pt-8 border-t border-border">
-          <p className="text-xs text-muted-foreground mb-4">
-            Need help? Visit our homepage or contact support.
-          </p>
-          <Link href="/">
-            <span className="text-xs text-primary hover:underline cursor-pointer">
-              Back to FoodBase
-            </span>
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
+    <main className="flex min-h-screen flex-col items-center justify-center bg-paper px-4 py-16 text-center">
+      <Logo variant="lockup" size={26} tone="brown" />
+      <h1 className="mt-8 type-h1 text-ink">This page does not exist</h1>
+      <p className="mt-3 max-w-[44ch] type-body text-ink-muted">
+        The address may be mistyped, or the page may have moved. Start again from the homepage.
+      </p>
+      <Link
+        href="/"
+        className="mt-6 inline-flex h-11 items-center justify-center rounded-[8px] bg-primary px-5 type-small font-medium text-primary-foreground hover:bg-brand-700"
+      >
+        Go to the homepage
+      </Link>
+    </main>
+  )
 }
