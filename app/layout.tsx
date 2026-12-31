@@ -26,11 +26,19 @@ const instrumentSans = Instrument_Sans({
   subsets: ['latin', 'latin-ext'],
   weight: ['400', '500', '600', '700'],
   display: 'swap',
+  // Only the display face is preloaded. Preloading all three families put six
+  // font files in front of the heading on a slow connection, and the heading is
+  // the largest thing on every page. Interface text swaps in a moment later,
+  // with a size-adjusted fallback, so nothing moves.
+  preload: false,
   variable: '--font-instrument-sans',
 })
 
 const fraunces = Fraunces({
-  subsets: ['latin', 'latin-ext'],
+  // Headings only. The Naira sign lives in latin-ext and belongs to the
+  // interface face, where every price is set; carrying a second display file
+  // for one glyph cost more than it was worth.
+  subsets: ['latin'],
   weight: ['500', '600', '700'],
   display: 'swap',
   variable: '--font-fraunces',
@@ -39,6 +47,7 @@ const fraunces = Fraunces({
 const geistMono = Geist_Mono({
   subsets: ['latin', 'latin-ext'],
   display: 'swap',
+  preload: false,
   variable: '--font-geist-mono',
 })
 

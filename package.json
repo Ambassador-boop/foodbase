@@ -8,9 +8,10 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && node --experimental-strip-types scripts/check-copy.ts",
     "test:watch": "vitest",
-    "check:contrast": "node --experimental-strip-types scripts/check-contrast.ts"
+    "check:contrast": "node --experimental-strip-types scripts/check-contrast.ts",
+    "check:copy": "node --experimental-strip-types scripts/check-copy.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

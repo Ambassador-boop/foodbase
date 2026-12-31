@@ -147,6 +147,13 @@ export function proxy(request: NextRequest) {
 
   withHostHeaders(response, { kind: resolved.kind, pathname: internalPath, request });
 
+  // Only foodbase.ng is for search engines. The four signed-in hosts answer
+  // `Disallow: /` in robots.txt; this header says the same thing for a crawler
+  // that ignores robots.txt, and it cannot be lost to a proxy in front of us.
+  if (resolved.kind !== 'public') {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+
   // The dashboard's own Median protection header, on the dash host only.
   if (resolved.kind === 'dash' && isMedianWebView(request.headers.get('user-agent') || '')) {
     response.headers.set('x-dashboard-protect', 'true');

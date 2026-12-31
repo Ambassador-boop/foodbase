@@ -50,6 +50,13 @@ jobs:
         env:
           NODE_ENV: test
 
+      # The public site's voice, enforced. The banned marketing words, the
+      # payment provider's name, "AI", emoji and em dashes fail the build here
+      # rather than in a review comment. `pnpm test` runs it too; this step names
+      # it so a red run says which gate failed.
+      - name: Copy
+        run: pnpm check:copy
+
       # The build is the check the others cannot make: a page that imports a
       # server-only module into a client component, a route whose types only
       # fail at compile time, a metadata export in the wrong place. It runs after
