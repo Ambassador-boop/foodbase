@@ -6,6 +6,7 @@ import { getOne, query } from '@/lib/db'
 import { hashPassword } from '@/lib/auth'
 import { createSession, applySessionCookie } from '@/lib/session'
 import { dashUrl } from '@/lib/links'
+import { grantRole } from '@/lib/roles'
 import { ACTIVE_BUSINESS_COOKIE } from '@/lib/active-business'
 import {
   registrationSchema,
@@ -277,14 +278,17 @@ async function registerRestaurant(request: NextRequest) {
   // ---- Sign in: a real session row, the same cookie the sign-in form sets ---
   try {
     // The owner holds exactly one role at registration. A second one can be
-    // added later (an owner who also orders food).
-    await query(
-      `INSERT INTO user_roles (user_id, role) VALUES ($1, 'business_owner')
-       ON CONFLICT (user_id, role) DO NOTHING`,
-      [userId],
-    ).catch(() => {
-      // user_roles arrives with migration 0002; a registration that lands before
-      // it is applied still works, the roles are read from users.role instead.
+    // added later (an owner who also orders food). Both role stores are written
+    // together by lib/roles.ts, with an audit row.
+    await grantRole(userId, 'business_owner', {
+      source: 'registration',
+      ip,
+      userAgent: truncateUserAgent(request.headers.get('user-agent')),
+    }).catch((error: unknown) => {
+      // A registration that lands before migration 0002 is applied still works:
+      // users.role is already 'business_owner'. The drift is reported by
+      // GET /api/admin/health/roles.
+      console.error('[register-restaurant] role membership not written:', error)
     })
     const { token } = await createSession({
       userId,

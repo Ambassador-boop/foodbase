@@ -6,7 +6,8 @@ import { handleUnexpected } from '@/lib/api/handler';
 import { requirePermission } from '@/lib/session';
 import { recordAudit } from '@/lib/audit';
 import { clientIp } from '@/lib/rate-limit';
-import { ADMIN_ROLES, isAdminRole, isRole } from '@/lib/permissions';
+import { ADMIN_ROLES, ROLES, isAdminRole } from '@/lib/permissions';
+import { setPrimaryRole } from '@/lib/roles';
 
 /** A user id from the URL. */
 const UserIdParam = z.object({
@@ -17,19 +18,23 @@ const UserIdParam = z.object({
  * An admin editing an account.
  *
  * `role` and `admin_role` are the two fields that change what a person can do, so
- * both are constrained here rather than passed through.
+ * both are constrained here rather than passed through, and `.strict()` refuses
+ * anything else: a request carrying `password_hash` gets 422, because a password
+ * is never set through this route.
+ *
+ * `role` is limited to the three values the `user_role` enum has.
  */
-const AdminUserUpdateBody = z.object({
-  first_name: z.string().trim().min(1, 'Missing required fields').max(60),
-  last_name: z.string().trim().min(1, 'Missing required fields').max(60),
-  email: z.string().trim().min(1, 'Missing required fields').email('Enter a valid email address').max(320),
-  phone: z.string().trim().max(40).nullish(),
-  role: z.enum(['admin', 'business_owner', 'customer', 'staff'], {
-    errorMap: () => ({ message: 'Missing required fields' }),
-  }),
-  admin_role: z.enum(ADMIN_ROLES).nullish(),
-  is_active: z.boolean({ invalid_type_error: 'Missing required fields' }),
-});
+export const AdminUserUpdateBody = z
+  .object({
+    first_name: z.string().trim().min(1, 'Missing required fields').max(60),
+    last_name: z.string().trim().min(1, 'Missing required fields').max(60),
+    email: z.string().trim().min(1, 'Missing required fields').email('Enter a valid email address').max(320),
+    phone: z.string().trim().max(40).nullish(),
+    role: z.enum(ROLES, { errorMap: () => ({ message: 'Choose a role for this account.' }) }),
+    admin_role: z.enum(ADMIN_ROLES).nullish(),
+    is_active: z.boolean({ invalid_type_error: 'Missing required fields' }),
+  })
+  .strict();
 
 interface TargetRow {
   id: string;
@@ -99,6 +104,12 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       return fail('SELF_ADMIN_ROLE', 'You cannot change your own admin role.', 403);
     }
 
+    // Handing out or taking back an admin role is an owner's decision, including
+    // the move from owner to anything else.
+    if (adminRoleChanging && auth.session.adminRole !== 'owner') {
+      return fail('ADMIN_ROLE_FORBIDDEN', 'Only an owner can change an admin role.', 403);
+    }
+
     // The last owner cannot be demoted or moved off admin: there would be nobody
     // left who can manage staff.
     const targetIsOwner = target.role === 'admin' && target.admin_role === 'owner';
@@ -126,12 +137,18 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       ],
     );
 
-    // user_roles follows users.role, so the person's membership stays true.
-    if (isRole(userRole)) {
-      await sql.query('INSERT INTO user_roles (user_id, role) VALUES ($1, $2) ON CONFLICT DO NOTHING', [
-        userId,
-        userRole,
-      ]);
+    // Both role stores, in one transaction, with its own audit row. The update
+    // above writes users.role as part of the edit; this makes sure the
+    // membership table says the same thing.
+    if (roleChanging) {
+      const granted = await setPrimaryRole(userId, userRole, {
+        actorUserId: auth.session.userId,
+        actorRole: auth.session.activeRole,
+        ip: clientIp(request),
+        userAgent: request.headers.get('user-agent'),
+        source: 'admin.users.update',
+      });
+      if (!granted.ok) return fail('ROLE_WRITE_FAILED', granted.message, 422);
     }
 
     if (roleChanging) {

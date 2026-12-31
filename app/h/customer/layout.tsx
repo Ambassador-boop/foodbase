@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getSession } from '@/lib/session'
-import { accountsUrl, myHref, siteUrl } from '@/lib/links'
+import { accountsUrl, customerHref, siteUrl } from '@/lib/links'
 import { Logo } from '@/components/brand/logo'
 import { EditorialFontScope } from '@/lib/editorial-fonts'
 import { AccessDenied } from '@/components/auth/access-denied'
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 
 /**
- * my.foodbase.ng — the customer account, a first screen only in this batch.
+ * app.foodbase.ng — the customer account, a first screen only in this batch.
  *
  * The guard is here rather than in the page so every screen added later under
  * this host inherits it: no session means the sign-in form with a way back, and
@@ -24,7 +24,7 @@ export const dynamic = 'force-dynamic'
  */
 export default async function MyLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession()
-  if (!session) redirect(`${accountsUrl('/sign-in')}?next=${encodeURIComponent(`${myHref('/')}`)}`)
+  if (!session) redirect(`${accountsUrl('/sign-in')}?next=${encodeURIComponent(`${customerHref('/')}`)}`)
   if (session.activeRole !== 'customer') return <AccessDenied activeRole={session.activeRole} where="this account" />
 
   return (
@@ -32,7 +32,7 @@ export default async function MyLayout({ children }: { children: React.ReactNode
       <div className="dash-surface min-h-screen bg-[var(--dash-cream)]">
         <header className="border-b border-[var(--dash-line)]">
           <div className="mx-auto flex min-h-[56px] w-full max-w-[960px] items-center justify-between gap-4 px-4 sm:px-6">
-            <Link href={myHref('/')} aria-label="FoodBase account" className="flex items-center gap-2.5">
+            <Link href={customerHref('/')} aria-label="FoodBase account" className="flex items-center gap-2.5">
               <Logo variant="mark" size={26} tone="brown" />
               <span className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--dash-ink-1)]">FoodBase</span>
             </Link>

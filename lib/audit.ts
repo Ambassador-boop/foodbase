@@ -41,6 +41,7 @@ export const AUDIT_ACTIONS = [
   'sms.funded',
   'pin.authorized',
   'admin.user_created',
+  'admin.user_invited',
   'admin.user_updated',
   'admin.user_deleted',
 ] as const;

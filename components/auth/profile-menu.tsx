@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { accountsUrl, myHref } from '@/lib/links';
+import { accountsUrl, customerHref } from '@/lib/links';
 
 /**
- * The profile menu in the my.foodbase.ng header: My account, Log out.
+ * The profile menu in the app.foodbase.ng header: My account, Log out.
  *
  * A plain button and a small panel rather than a dropdown library: two items do
  * not need a menu primitive, and this keeps the customer account free of client
@@ -66,7 +66,7 @@ export function ProfileMenu() {
         >
           <Link
             role="menuitem"
-            href={myHref('/')}
+            href={customerHref('/')}
             className="block px-3 py-2 text-[13px] text-[var(--dash-ink-1)] hover:bg-[var(--dash-surface-sunken)]"
             onClick={() => setOpen(false)}
           >

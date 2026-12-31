@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Logo } from '@/components/brand/logo';
-import { dashUrl, adminUrl, myUrl, siteUrl } from '@/lib/links';
+import { dashUrl, adminUrl, customerUrl, siteUrl } from '@/lib/links';
 import type { Role } from '@/lib/permissions';
 
 /**
@@ -15,7 +15,7 @@ export function AccessDenied({ activeRole, where }: { activeRole: Role; where: s
   if (activeRole === 'business_owner') links.push({ label: 'Your restaurant dashboard', href: dashUrl('/') });
   if (activeRole === 'admin') links.push({ label: 'The admin console', href: adminUrl('/') });
   if (activeRole === 'customer') links.push({ label: 'Restaurants near you', href: `${siteUrl('/restaurants/near-me')}` });
-  links.push({ label: 'Your customer account', href: myUrl('/') });
+  links.push({ label: 'Your customer account', href: customerUrl('/') });
 
   return (
     <div className="dash-surface flex min-h-screen flex-col items-center justify-center bg-[var(--dash-cream)] px-5 py-16">

@@ -15,7 +15,7 @@
 
 import { NextResponse } from 'next/server';
 import { fail } from './api/response';
-import { HOST_KINDS, normaliseHost, rootDomain, type HostKind } from './hosts';
+import { isHostLabel, normaliseHost, rootDomain } from './hosts';
 
 /** Routes that authenticate themselves and are exempt. */
 export const CSRF_EXEMPT_PATHS = ['/api/payments/webhook', '/api/cron'];
@@ -25,8 +25,9 @@ export function isCsrfExempt(pathname: string): boolean {
 }
 
 /**
- * Is this host one of ours? The apex, `www.`, the four subdomains, and (outside
- * production) localhost so the dev server can call itself.
+ * Is this host one of ours? The apex, `www.`, the four subdomains
+ * (accounts, dash, admin, app), and (outside production) localhost so the dev
+ * server can call itself.
  */
 export function isFoodBaseHost(host: string, options: { domain?: string; isProduction?: boolean } = {}): boolean {
   const domain = normaliseHost(options.domain ?? rootDomain());
@@ -36,8 +37,10 @@ export function isFoodBaseHost(host: string, options: { domain?: string; isProdu
   if (name === domain || name === `www.${domain}`) return true;
   const suffix = `.${domain}`;
   if (name.endsWith(suffix)) {
+    // Labels, not kinds: the customer host is the label `app` and the kind
+    // `customer`, so matching on kinds would refuse app.foodbase.ng here.
     const label = name.slice(0, -suffix.length).split('.').pop() || '';
-    if ((HOST_KINDS as readonly string[]).includes(label as HostKind)) return true;
+    if (isHostLabel(label)) return true;
   }
   if (!isProduction) {
     const bare = name.split(':')[0] || '';

@@ -7,6 +7,7 @@ import { recordAudit } from '@/lib/audit';
 import { clientIp } from '@/lib/rate-limit';
 import { applySessionCookie, createSession, type Session } from '@/lib/session';
 import { defaultLandingPath, safeNextTarget } from '@/lib/hosts';
+import { grantRole } from '@/lib/roles';
 import { GOOGLE_STATE_COOKIE, GOOGLE_TOKEN_URL, GOOGLE_USERINFO_URL } from '@/lib/auth/google';
 
 export const dynamic = 'force-dynamic';
@@ -177,13 +178,15 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    await query(
-      `INSERT INTO user_roles (user_id, role) VALUES ($1, 'customer')
-       ON CONFLICT (user_id, role) DO NOTHING`,
-      [userId],
-    ).catch(() => {
-      // user_roles arrives with migration 0002; the session falls back to
-      // users.role until it exists.
+    // Both role stores, written together. A Google sign-in that lands before
+    // migration 0002 is applied still works on users.role, and the drift is
+    // reported by GET /api/admin/health/roles.
+    await grantRole(userId, 'customer', {
+      source: 'google',
+      ip,
+      userAgent,
+    }).catch((error: unknown) => {
+      console.error('[google] role membership not written:', error);
     });
 
     const session: { session: Session; token: string } = await createSession({

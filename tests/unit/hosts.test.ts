@@ -1,3 +1,4 @@
+import { isHostLabel } from '@/lib/hosts';
 import { describe, expect, it } from 'vitest';
 import {
   defaultLandingPath,
@@ -33,7 +34,7 @@ describe('hostKind', () => {
     expect(hostKind('accounts.foodbase.ng', DOMAIN)).toBe('accounts');
     expect(hostKind('dash.foodbase.ng', DOMAIN)).toBe('dash');
     expect(hostKind('admin.foodbase.ng', DOMAIN)).toBe('admin');
-    expect(hostKind('my.foodbase.ng', DOMAIN)).toBe('my');
+    expect(hostKind('app.foodbase.ng', DOMAIN)).toBe('customer');
   });
 
   it('treats www and the apex as the public site', () => {
@@ -72,13 +73,28 @@ describe('normaliseHost and normalisePath', () => {
   });
 });
 
+describe('isHostLabel', () => {
+  it('knows the four subdomains the app serves, by label', () => {
+    for (const label of ['accounts', 'dash', 'admin', 'app']) expect(isHostLabel(label)).toBe(true);
+  });
+
+  it('refuses the retired label and anything unknown', () => {
+    // The CSRF origin check and the redirect allow-list both go through this,
+    // which is why `app` must be here and `my` must not.
+    expect(isHostLabel('my')).toBe(false);
+    expect(isHostLabel('www')).toBe(false);
+    expect(isHostLabel('evil')).toBe(false);
+    expect(isHostLabel('')).toBe(false);
+  });
+});
+
 describe('originFor', () => {
   it('builds the https origin of each host', () => {
     expect(originFor('public', DOMAIN)).toBe('https://foodbase.ng');
     expect(originFor('dash', DOMAIN)).toBe('https://dash.foodbase.ng');
     expect(originFor('admin', DOMAIN)).toBe('https://admin.foodbase.ng');
     expect(originFor('accounts', DOMAIN)).toBe('https://accounts.foodbase.ng');
-    expect(originFor('my', DOMAIN)).toBe('https://my.foodbase.ng');
+    expect(originFor('customer', DOMAIN)).toBe('https://app.foodbase.ng');
   });
 
   it('uses http on localhost', () => {
@@ -192,27 +208,27 @@ describe('the admin host', () => {
   });
 });
 
-describe('the accounts and my hosts', () => {
+describe('the accounts and customer hosts', () => {
   it('rewrites accounts paths under /h/accounts', () => {
     expect(at('accounts.foodbase.ng', '/sign-in')).toEqual({ type: 'rewrite', pathname: '/h/accounts/sign-in' });
     expect(at('accounts.foodbase.ng', '/')).toEqual({ type: 'rewrite', pathname: '/h/accounts' });
     expect(at('accounts.foodbase.ng', '/security')).toEqual({ type: 'rewrite', pathname: '/h/accounts/security' });
   });
 
-  it('rewrites my paths under /h/my', () => {
-    expect(at('my.foodbase.ng', '/')).toEqual({ type: 'rewrite', pathname: '/h/my' });
-    expect(at('my.foodbase.ng', '/orders')).toEqual({ type: 'rewrite', pathname: '/h/my/orders' });
+  it('rewrites app paths under /h/customer', () => {
+    expect(at('app.foodbase.ng', '/')).toEqual({ type: 'rewrite', pathname: '/h/customer' });
+    expect(at('app.foodbase.ng', '/orders')).toEqual({ type: 'rewrite', pathname: '/h/customer/orders' });
   });
 
-  it('does not send accounts or my requests anywhere else', () => {
+  it('does not send accounts or app requests anywhere else', () => {
     expect(at('accounts.foodbase.ng', '/sign-in').type).toBe('rewrite');
-    expect(at('my.foodbase.ng', '/').type).toBe('rewrite');
+    expect(at('app.foodbase.ng', '/').type).toBe('rewrite');
   });
 });
 
 describe('/h is internal', () => {
   it('is a 404 on every host except through a rewrite', () => {
-    for (const host of ['foodbase.ng', 'dash.foodbase.ng', 'admin.foodbase.ng', 'accounts.foodbase.ng', 'my.foodbase.ng']) {
+    for (const host of ['foodbase.ng', 'dash.foodbase.ng', 'admin.foodbase.ng', 'accounts.foodbase.ng', 'app.foodbase.ng']) {
       expect(at(host, '/h/accounts/sign-in')).toEqual({ type: 'not-found' });
       expect(at(host, '/h')).toEqual({ type: 'not-found' });
     }
@@ -241,6 +257,15 @@ describe('the development override', () => {
     ).toEqual({ host: 'dash.foodbase.ng', kind: 'dash', overridden: false });
   });
 
+  it('selects the customer host with __host=customer, not my', () => {
+    expect(
+      effectiveHost({ host: 'preview-abc.vercel.app', domain: DOMAIN, isProduction: false, override: 'customer' }),
+    ).toEqual({ host: `app.${DOMAIN}`, kind: 'customer', overridden: true });
+    expect(
+      effectiveHost({ host: 'preview-abc.vercel.app', domain: DOMAIN, isProduction: false, override: 'my' }).kind,
+    ).toBe('public');
+  });
+
   it('ignores an override that is not a host', () => {
     expect(
       effectiveHost({ host: 'preview-abc.vercel.app', domain: DOMAIN, isProduction: false, override: 'evil' }).kind,
@@ -263,11 +288,22 @@ describe('the redirect allow-list', () => {
       'accounts.foodbase.ng',
       'dash.foodbase.ng',
       'admin.foodbase.ng',
-      'my.foodbase.ng',
+      'app.foodbase.ng',
       'www.foodbase.ng',
     ]) {
       expect(isAllowedNextTarget(`https://${host}/orders`, production)).toBe(true);
     }
+  });
+
+  it('refuses the retired my.foodbase.ng host', () => {
+    // The customer host moved to app.foodbase.ng. A stale `next` value pointing
+    // at the old name must not be honoured, or a link kept from before the move
+    // would send the browser to a host that no longer exists.
+    expect(isAllowedNextTarget('https://my.foodbase.ng/orders', production)).toBe(false);
+    expect(isAllowedNextTarget('https://my.foodbase.ng', production)).toBe(false);
+    expect(safeNextTarget('https://my.foodbase.ng/orders', production)).toBeNull();
+    // And `my` is not a host kind any more, so it cannot be selected either.
+    expect(hostKind('my.foodbase.ng', DOMAIN)).toBe('public');
   });
 
   it('refuses another site', () => {
